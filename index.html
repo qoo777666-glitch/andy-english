@@ -238,8 +238,8 @@ function bindBack(){const b=$('#bk');if(b)b.onclick=()=>{syn&&syn.cancel();home(
 function nextStep(){if(!ses)return home();if(ses.step>=PL.length)return finale();const g=PL[ses.step];ses.step++;intro(g)}
 const GINFO={flash:['🖼️','第 1 關：看圖說英文','聽我說，再換你說'],sent:['💬','第 2 關：練對話','一遍中文、一遍英文，再換你說'],peek:['☁️','雲朵躲貓貓','點雲朵，猜猜看！'],count:['🔢','數一數','How many?'],move:['🧍','聽口令動一動','聽英文，做動作！']};
 function intro(g){if(g==='song'){const [e,t,z,id]=todaySong();sfx('in');
-  app.innerHTML=`<div class="play" style="margin-top:5vh"><div class="em bob" style="font-size:120px">${e}</div><h1 style="text-align:center">第 3 關：英文歌</h1><p class="sub" style="font-size:22px;text-align:center">${esc(t)}<br>${esc(z)}</p>
-  <a class="big sky" style="max-width:520px;text-decoration:none" href="https://www.youtube.com/watch?v=${id}" target="_blank" rel="noopener">▶ 打開一起唱</a><button class="big" id="dn" style="max-width:520px">⭐ 唱完了！</button></div>${backBtn()}`;
+  app.innerHTML=`<div class="play" style="margin-top:2vh"><h1 style="text-align:center">${e} 第 3 關：英文歌</h1><p class="sub" style="font-size:22px;text-align:center">${esc(t)}<br>${esc(z)}</p>
+  <div style="width:min(100%,720px);aspect-ratio:16/9;border-radius:24px;overflow:hidden;background:#000;box-shadow:0 8px 0 rgba(0,0,0,.15)"><iframe src="https://www.youtube-nocookie.com/embed/${id}?rel=0&modestbranding=1&playsinline=1" title="${esc(t)}" style="width:100%;height:100%;border:0" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe></div><button class="big" id="dn" style="max-width:520px">⭐ 唱完了！</button></div>${backBtn()}`;
   bindBack();say('最後一關，我們來唱英文歌！','zh');$('#dn').onclick=()=>nextStep();return}const [e,t,s]=GINFO[g];sfx('in');
  app.innerHTML=`<div class="play" style="margin-top:6vh"><div class="em bob" style="font-size:120px">${e}</div><h1 style="text-align:center">${t}</h1><p class="sub" style="font-size:22px">${s}</p><button class="big" id="st" style="max-width:420px">開始！</button></div>${backBtn()}`;
  bindBack();say('下一關，'+t,'zh');$('#st').onclick=()=>run(g)}

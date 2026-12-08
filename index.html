@@ -338,14 +338,18 @@ function quiz(target){return new Promise(res=>{let tries=0,busy=false;const b=$(
   if(r.ok){h.innerHTML='✅ 還記得！好棒';res(true)}
   else if(tries<2){sfx('pop');h.innerHTML=(r.heard?'我聽到「'+esc(r.heard)+'」，':'')+'再想想看，再說一次';b.textContent='🎤 再說一次'}
   else{h.innerHTML='忘記了沒關係，我們再練一次';res(false)}}})}
-async function practice(key,target,lead,isWord){$('#stk').style.display='none';
- $('#pr').textContent=isWord?'聽我說，再跟著說一遍':'一遍中文、一遍英文，再跟著說';
- await new Promise(res=>{const b=$('#mic'),h=$('#hd');let busy=false,done=false;
-  const good=async()=>{if(done)return;done=true;b.disabled=true;h.innerHTML='👏 說得好！';await award($('#stg'));await say(CHEER[Math.random()*CHEER.length|0],'en');await wait(400);res()};
-  const turn=async()=>{b.disabled=true;b.textContent='🔊 先聽我說…';await lead();b.disabled=false;b.textContent='🎤 換你說';b.classList.add('pulse')};
-  if(!micOK){b.style.display='none';$('#nomic').style.display='flex';$('#nomic').textContent='✓ 說好了';$('#nomic').onclick=good}
+async function practice(key,target,lead,isWord){const reps=isWord?5:1;const st=$('#stk');
+ if(reps>1){st.innerHTML='<i></i>'.repeat(reps);st.style.display='flex'}else st.style.display='none';
+ $('#pr').textContent=isWord?'我念一遍，你念一遍，一共 5 遍':'一遍中文、一遍英文，再跟著說';
+ await new Promise(res=>{const b=$('#mic'),h=$('#hd');let busy=false,done=false,cnt=0;
+  const mark=()=>st.querySelectorAll('i').forEach((d,k)=>d.className=k<cnt?'ok':'');
+  const turn=async()=>{b.disabled=true;b.textContent='🔊 先聽我念…（第 '+(cnt+1)+' 遍）';await lead();b.disabled=false;b.textContent='🎤 換你念（第 '+(cnt+1)+' 遍）';b.classList.add('pulse')};
+  const step=async()=>{cnt++;mark();sfx('star');
+   if(cnt>=reps){if(done)return;done=true;b.disabled=true;h.innerHTML='👏 念完'+(reps>1?' 5 遍':'')+'了，好棒！';await award($('#stg'));await say(CHEER[Math.random()*CHEER.length|0],'en');await wait(400);res();return}
+   h.innerHTML='👍 很好！再一遍';await wait(500);turn()};
+  if(!micOK){b.style.display='none';const nb=$('#nomic');nb.style.display='flex';nb.textContent='✓ 念好了';nb.onclick=()=>{if(!b.disabled){b.disabled=true;step()}}}
   b.onclick=async()=>{if(busy||b.disabled)return;busy=true;b.classList.remove('pulse');b.classList.add('on');b.textContent='👂 我在聽…';const r=await listen('en',target);b.classList.remove('on');busy=false;
-   if(!r||r.heard)return good();
+   if(!r||r.heard){h.innerHTML='';return step()}
    b.textContent='🎤 再說一次';h.innerHTML='沒聽到聲音耶，大聲一點再說一次！';say('大聲一點，再說一次','zh')};
   $('#rp').onclick=()=>{if(!busy)lead()};
   turn()})}

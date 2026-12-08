@@ -130,17 +130,17 @@ let name=store.get('name','桉桉'),mins=store.get('mins',10),units=store.get('u
 /* ---------- words from Happy Day Book 1 ---------- */
 const V=[
 {u:1,w:'mommy',zh:'媽媽',p:'👩'},{u:1,w:'daddy',zh:'爸爸',p:'👨'},{u:1,w:'teacher',zh:'老師',p:'👩‍🏫'},
-{u:1,w:'good morning',zh:'早安',p:'🌞'},{u:1,w:'goodbye',zh:'再見',p:'👋'},
+
 {u:2,w:'one',zh:'一',p:'🍎',n:1},{u:2,w:'two',zh:'二',p:'🐥',n:2},{u:2,w:'three',zh:'三',p:'🎈',n:3},{u:2,w:'four',zh:'四',p:'🍓',n:4},{u:2,w:'five',zh:'五',p:'🐟',n:5},
-{u:2,w:'stand up',zh:'站起來',p:'🧍'},{u:2,w:'sit down',zh:'坐下',p:'🪑'},
-{u:3,w:'eyes',zh:'眼睛',p:'👀'},{u:3,w:'ears',zh:'耳朵',p:'👂',pair:1},{u:3,w:'nose',zh:'鼻子',p:'👃'},{u:3,w:'mouth',zh:'嘴巴',p:'👄'},{u:3,w:'hair',zh:'頭髮',p:'💇'},
-{u:4,w:'milk',zh:'牛奶',p:'🥛'},{u:4,w:'juice',zh:'果汁',p:'🧃'},{u:4,w:'tea',zh:'茶',p:'🍵'},{u:4,w:'water',zh:'水',p:'💧'},{u:4,w:'thank you',zh:'謝謝',p:'🎁'}
+
+{u:3,w:'eyes',zh:'眼睛',p:'👀'},{u:3,w:'ears',zh:'耳朵',p:'👂',pair:1},{u:3,w:'nose',zh:'鼻子',p:'👃'},{u:3,w:'mouth',zh:'嘴巴',p:'👄'},
+{u:4,w:'milk',zh:'牛奶',p:'🥛'},{u:4,w:'juice',zh:'果汁',p:'🧃'},{u:4,w:'tea',zh:'茶',p:'🍵'},{u:4,w:'water',zh:'水',p:'💧'}
 ];
 const SENT=[
 {u:1,p:'👩‍🏫',e:'Good morning, teacher!',zh:'老師早安！'},{u:1,p:'👋',e:'Goodbye!',zh:'再見！'},{u:1,p:'🏠',e:"I'm going home.",zh:'我要回家了。'},
 {u:2,p:'🔢',e:'How many?',zh:'有幾個？'},{u:2,p:'🧍',e:'Stand up, please.',zh:'請站起來。'},{u:2,p:'🪑',e:'Sit down, please.',zh:'請坐下。'},
 {u:3,p:'👂',e:'How many ears?',zh:'有幾個耳朵？',pair:1},{u:3,p:'🗣️',e:'Repeat after me.',zh:'跟我念。'},{u:3,p:'👀',e:'Touch your eyes.',zh:'摸摸你的眼睛。'},
-{u:4,p:'🥛',e:'Milk, please.',zh:'請給我牛奶。'},{u:4,p:'🤲',e:'Here you go.',zh:'給你。'},{u:4,p:'🎁',e:'Thank you!',zh:'謝謝你！'},{u:4,p:'😊',e:"You're welcome.",zh:'不客氣。'},{u:4,p:'🧃',e:'I like juice.',zh:'我喜歡果汁。'},{u:4,p:'🍵',e:'Tea, please.',zh:'請給我茶。'}
+{u:4,p:'🥛',e:'Milk, please.',zh:'請給我牛奶。'},{u:4,p:'🤲',e:'Here you go.',zh:'給你。'},{u:4,p:'🙏',e:'Thank you!',zh:'謝謝你！'},{u:4,p:'😊',e:"You're welcome.",zh:'不客氣。'},{u:4,p:'🧃',e:'I like juice.',zh:'我喜歡果汁。'},{u:4,p:'🍵',e:'Tea, please.',zh:'請給我茶。'}
 ];
 const MOVES=[['Stand up!','🧍',2],['Sit down!','🪑',2],['Touch your nose!','👃',3],['Touch your eyes!','👀',3],['Touch your ears!','👂',3],['Touch your mouth!','👄',3],['Touch your hair!','💇',3],['Wave goodbye!','👋',1],['Clap, clap, clap!','👏',0],['Jump, jump, jump!','🐸',0],['Drink your milk!','🥛',4],['Say good morning!','🌞',1]];
 const COUNT_ITEMS=['🥛','🧃','🍵','🍎','🐥','🎈','🍓','🐟','👀'];

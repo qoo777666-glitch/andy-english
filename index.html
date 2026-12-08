@@ -134,7 +134,7 @@ let name=store.get('name','桉桉'),mins=store.get('mins',10),units=store.get('u
 
 /* ---------- words from Happy Day Book 1 ---------- */
 const V=[
-{u:1,w:'mommy',zh:'媽媽',p:'👩'},{u:1,w:'daddy',zh:'爸爸',p:'👨'},{u:1,w:'teacher',zh:'老師',p:'👩‍🏫'},
+{u:1,w:'mommy',zh:'媽媽',p:'👩'},{u:1,w:'daddy',zh:'爸爸',p:'👨'},{u:1,w:'grandpa',zh:'爺爺',p:'👴'},{u:1,w:'grandma',zh:'奶奶',p:'👵'},{u:1,w:'teacher',zh:'老師',p:'👩‍🏫'},
 
 {u:2,w:'one',zh:'一',p:'🍎',n:1},{u:2,w:'two',zh:'二',p:'🐥',n:2},{u:2,w:'three',zh:'三',p:'🎈',n:3},{u:2,w:'four',zh:'四',p:'🍓',n:4},{u:2,w:'five',zh:'五',p:'🐟',n:5},{u:2,w:'six',zh:'六',n:6},{u:2,w:'seven',zh:'七',n:7},{u:2,w:'eight',zh:'八',n:8},{u:2,w:'nine',zh:'九',n:9},{u:2,w:'ten',zh:'十',n:10},
 
@@ -265,7 +265,7 @@ function todaySet(){let t=store.get('set',null);if(t&&t.d===today())return t;
  for(let k=0;S.length<3&&k<SENT.length;k++){const e=SENT[(is++)%SENT.length].e;if(!S.includes(e))S.push(e)}
  t={d:today(),w:W,s:S};store.set('set',t);store.set('iw',iw%V.length);store.set('is',is%SENT.length);store.set('carryW',[]);store.set('carryS',[]);return t}
 function carry(k,key){const L=store.get(k,[]);if(!L.includes(key)){L.push(key);store.set(k,L)}}
-function run(g){const t=todaySet(),W=t.w.map(w=>V.find(x=>x.w===w)).filter(Boolean),S=t.s.map(e=>SENT.find(x=>x.e===e)).filter(Boolean);
+function run(g){if(ses&&!ses.set)ses.set=todaySet();const t=ses?ses.set:todaySet(),W=t.w.map(w=>V.find(x=>x.w===w)).filter(Boolean),S=t.s.map(e=>SENT.find(x=>x.e===e)).filter(Boolean);
  if(g==='flash')return seq(W,flashItem);
  if(g==='quizW')return seq([...W].sort(()=>Math.random()-.5),quizWord);
  if(g==='sent')return seq(S,sentItem);
@@ -276,7 +276,7 @@ const dots=(i,n)=>`<div class="dots">${Array.from({length:n},(_,k)=>`<i class="$
 
 /* ---------- microphone ---------- */
 const Rec=window.SpeechRecognition||window.webkitSpeechRecognition;let micOK=!!Rec;
-const ALIAS={cola:['coke','cora','color'],chocolate:['chocolates'],sparkling:['sparkle'],strawberry:['strawberries'],cookies:['cookie'],bread:['bed','bret'],one:['won','1'],two:['to','too','2'],three:['tree','free','3'],four:['for','fore','4'],five:['5'],six:['6','sex','sics'],seven:['7'],eight:['8','ate','a'],nine:['9','nein','night'],ten:['10','then','tin'],hand:['hands','and'],foot:['feet','food','put'],leg:['legs','lag'],arm:['arms','um'],finger:['fingers'],tooth:['teeth','truth'],tea:['tee','t','ti'],eyes:['eye','ice','is',"i's",'eyes'],ears:['ear','years','here'],hair:['here','hare','hear','air'],nose:['knows','no'],mouth:['mouse','mouths'],mommy:['mom','mummy','mama','mommie','mami'],daddy:['dad','dady','dandy','papa'],teacher:['teachers'],juice:['juices','deuce'],milk:['milks'],water:['waters','what'],goodbye:['bye','good-bye'],morning:['mornin'],thank:['thanks','tank'],welcome:['welcomed']};
+const ALIAS={cola:['coke','cora','color'],chocolate:['chocolates'],sparkling:['sparkle'],strawberry:['strawberries'],cookies:['cookie'],bread:['bed','bret'],one:['won','1'],two:['to','too','2'],three:['tree','free','3'],four:['for','fore','4'],five:['5'],six:['6','sex','sics'],seven:['7'],eight:['8','ate','a'],nine:['9','nein','night'],ten:['10','then','tin'],hand:['hands','and'],foot:['feet','food','put'],leg:['legs','lag'],arm:['arms','um'],finger:['fingers'],tooth:['teeth','truth'],tea:['tee','t','ti'],eyes:['eye','ice','is',"i's",'eyes'],ears:['ear','years','here'],hair:['here','hare','hear','air'],nose:['knows','no'],mouth:['mouse','mouths'],mommy:['mom','mummy','mama','mommie','mami'],grandpa:['grandpa','grandfather','grampa','granpa'],grandma:['grandma','grandmother','granma','gramma'],daddy:['dad','dady','dandy','papa'],teacher:['teachers'],juice:['juices','deuce'],milk:['milks'],water:['waters','what'],goodbye:['bye','good-bye'],morning:['mornin'],thank:['thanks','tank'],welcome:['welcomed']};
 const ZD={'1':'一','2':'二','3':'三','4':'四','5':'五','6':'六','7':'七','8':'八','9':'九'};
 const normE=t=>(' '+String(t).toLowerCase().replace(/[^a-z0-9' ]/g,' ').replace(/\s+/g,' ')+' ');
 const normZ=t=>String(t).replace(/[1-5]/g,d=>ZD[d]).replace(/[^一-鿿]/g,'').replace(/兩/g,'二');

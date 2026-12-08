@@ -197,7 +197,7 @@ const wait=ms=>new Promise(r=>setTimeout(r,ms));
 
 /* ---------- session ---------- */
 let ses=null;
-const PL=['flash','sent','song'];
+const PL=['flash','quizW','sent','quizS','song'];
 const ROUND={flash:4,sent:3,peek:4,move:5,count:4};
 function remaining(){return ses?Math.max(0,ses.end-Date.now()):mins*60000}
 function startSession(){ses={end:Date.now()+mins*60000,stars:0,stk:[],step:0,timeUp:false};store.set('lastStart',today())}
@@ -236,18 +236,35 @@ function backBtn(){return `<button class="icon back" id="bk" aria-label="回首�
 function bindBack(){const b=$('#bk');if(b)b.onclick=()=>{syn&&syn.cancel();home()}}
 
 function nextStep(){if(!ses)return home();if(ses.step>=PL.length)return finale();const g=PL[ses.step];ses.step++;intro(g)}
-const GINFO={flash:['🖼️','第 1 關：看圖說英文','聽我說，再換你說'],sent:['💬','第 2 關：練對話','一遍中文、一遍英文，再換你說'],peek:['☁️','雲朵躲貓貓','點雲朵，猜猜看！'],count:['🔢','數一數','How many?'],move:['🧍','聽口令動一動','聽英文，做動作！']};
+const GINFO={flash:['🖼️','第 1 關：學 5 個單字','聽我說，再跟著說一遍'],quizW:['🔎','第 2 關：看圖說說看','看到圖，用英文說出來！'],sent:['💬','第 3 關：學 3 句話','一遍中文、一遍英文，再跟著說'],quizS:['🎤','第 4 關：英文怎麼說？','我用中文問，你用英文回答'],song:['🎵','第 5 關：唱歌','']};
 function intro(g){if(g==='song'){const [e,t,z,id]=todaySong();sfx('in');
-  app.innerHTML=`<div class="play" style="margin-top:2vh"><h1 style="text-align:center">${e} 第 3 關：英文歌</h1><p class="sub" style="font-size:22px;text-align:center">${esc(t)}<br>${esc(z)}</p>
-  <div style="width:min(100%,720px);aspect-ratio:16/9;border-radius:24px;overflow:hidden;background:#000;box-shadow:0 8px 0 rgba(0,0,0,.15)"><iframe src="https://www.youtube-nocookie.com/embed/${id}?rel=0&modestbranding=1&playsinline=1" title="${esc(t)}" style="width:100%;height:100%;border:0" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe></div><button class="big" id="dn" style="max-width:520px">⭐ 唱完了！</button></div>${backBtn()}`;
-  bindBack();say('最後一關，我們來唱英文歌！','zh');$('#dn').onclick=()=>nextStep();return}const [e,t,s]=GINFO[g];sfx('in');
+  app.innerHTML=`<div class="play" style="margin-top:2vh"><h1 style="text-align:center">${e} 第 5 關：英文歌</h1><p class="sub" style="font-size:22px;text-align:center">${esc(t)}<br>${esc(z)}</p>
+  <div style="width:min(100%,720px);aspect-ratio:16/9;border-radius:24px;overflow:hidden;background:#000;box-shadow:0 8px 0 rgba(0,0,0,.15)"><div id="yt" style="width:100%;height:100%"></div></div>
+  <p class="sub" id="yth" style="text-align:center">按影片播放，跟著唱，唱完就可以完成今天的冒險！</p>
+  <button class="big" id="dn" style="max-width:520px;display:none">⭐ 今天的冒險完成！</button></div>${backBtn()}`;
+  bindBack();say('最後一關，我們來唱英文歌！','zh');
+  const show=()=>{const d=$('#dn');if(!d||d.style.display!=='none')return;d.style.display='flex';d.classList.add('bob');$('#yth').textContent='唱完了！好棒！';sfx('fan');confetti(40);say('唱完了！按今天的冒險完成！','zh')};
+  $('#dn').onclick=()=>nextStep();
+  const mk=()=>{try{new YT.Player('yt',{videoId:id,width:'100%',height:'100%',playerVars:{playsinline:1,rel:0,modestbranding:1},events:{onStateChange:ev=>{if(ev.data===0)show()},onError:()=>show()}})}catch(x){show()}};
+  if(window.YT&&YT.Player)mk();else{window.onYouTubeIframeAPIReady=mk;if(!document.getElementById('ytapi')){const sc=document.createElement('script');sc.id='ytapi';sc.src='https://www.youtube.com/iframe_api';sc.onerror=show;document.head.appendChild(sc)}}
+  setTimeout(()=>{if(!(window.YT&&YT.Player))show()},10000);
+  return}const [e,t,s]=GINFO[g];sfx('in');
  app.innerHTML=`<div class="play" style="margin-top:6vh"><div class="em bob" style="font-size:120px">${e}</div><h1 style="text-align:center">${t}</h1><p class="sub" style="font-size:22px">${s}</p><button class="big" id="st" style="max-width:420px">開始！</button></div>${backBtn()}`;
  bindBack();say('下一關，'+t,'zh');$('#st').onclick=()=>run(g)}
 
-function run(g){const n=ROUND[g];if(g==='move'){const ms=[...MOVES].sort(()=>Math.random()-.5).filter(m=>!m[2]||units.includes(m[2])).slice(0,n);return seq(ms,moveItem)}
- if(g==='count'){const it=Array.from({length:n},()=>[1+(Math.random()*5|0),COUNT_ITEMS[Math.random()*COUNT_ITEMS.length|0]]);return seq(it,countItem)}
- if(g==='sent'){const pool=SENT.filter(x=>units.includes(x.u));return seq(mix(pool.length?pool:SENT,x=>x.e,n),sentItem)}
- seq(pick(n),g==='peek'?peekItem:flashItem)}
+/* today's set: 5 words + 3 sentences, same all day; misses carry to tomorrow */
+function todaySet(){let t=store.get('set',null);if(t&&t.d===today())return t;
+ const cw=store.get('carryW',[]).filter(w=>V.some(x=>x.w===w)),cs=store.get('carryS',[]).filter(e=>SENT.some(x=>x.e===e));
+ let iw=store.get('iw',0),is=store.get('is',0);const W=[...new Set(cw)].slice(0,5),S=[...new Set(cs)].slice(0,3);
+ for(let k=0;W.length<5&&k<V.length;k++){const w=V[(iw++)%V.length].w;if(!W.includes(w))W.push(w)}
+ for(let k=0;S.length<3&&k<SENT.length;k++){const e=SENT[(is++)%SENT.length].e;if(!S.includes(e))S.push(e)}
+ t={d:today(),w:W,s:S};store.set('set',t);store.set('iw',iw%V.length);store.set('is',is%SENT.length);store.set('carryW',[]);store.set('carryS',[]);return t}
+function carry(k,key){const L=store.get(k,[]);if(!L.includes(key)){L.push(key);store.set(k,L)}}
+function run(g){const t=todaySet(),W=t.w.map(w=>V.find(x=>x.w===w)).filter(Boolean),S=t.s.map(e=>SENT.find(x=>x.e===e)).filter(Boolean);
+ if(g==='flash')return seq(W,flashItem);
+ if(g==='quizW')return seq([...W].sort(()=>Math.random()-.5),quizWord);
+ if(g==='sent')return seq(S,sentItem);
+ if(g==='quizS')return seq([...S].sort(()=>Math.random()-.5),quizSent)}
 async function seq(items,fn){const tok=Symbol();app.dataset.tok='';seqTok=tok;for(let i=0;i<items.length;i++){if(seqTok!==tok)return;await fn(items[i],i,items.length);if(seqTok!==tok)return;if(ses&&ses.timeUp)return finale()}if(seqTok!==tok)return;roundDone()}
 let seqTok=null;
 const dots=(i,n)=>`<div class="dots">${Array.from({length:n},(_,k)=>`<i class="${k<i?'on':''}"></i>`).join('')}</div>`;
@@ -319,6 +336,25 @@ const cardHTML=(c,i,n)=>`<div class="play"><div class="prompt" id="pr"></div><di
 function flashItem(c,i,n){return new Promise(async res=>{sfx('in');app.innerHTML=cardHTML(c,i,n);bindBack();
  await practice(c.w,c.w,async()=>{$('#wd').textContent=c.w;await say(c.w,'en',{rate:.75})},true);res()})}
 const peekItem=flashItem;
+const PRAISE=['Great job! You are so smart!','Wow, you got it!','Excellent! You are a star!','Super! Well done!','Amazing! Good job!'];
+const picHTML=c=>c.e?(c.pair?`<div class="pic two"><span class="flip">${c.p}</span><span>${c.p}</span></div>`:(()=>{let m=1;try{m=[...new Intl.Segmenter().segment(c.p)].length}catch(e){}return `<div class="pic${m>1?' two':''}">${c.p}</div>`})()):pic(c);
+function quizItem(c,i,n,o){return new Promise(res=>{sfx('in');
+ app.innerHTML=`<div class="play"><div class="prompt" id="pr">${o.prompt}</div><div class="stage u${c.u}" id="stg"${c.e?' style="width:min(64vw,32vh,300px)"':''}>${picHTML(c)}</div>${o.zh?`<div class="word" style="font-size:clamp(26px,6vw,40px);color:var(--teal)">${esc(c.zh)}</div>`:''}<div class="word hide" id="ans">${esc(o.target)}</div>
+ <div style="width:min(100%,560px);display:flex;flex-direction:column;gap:12px"><div class="heard" id="hd"></div><button class="big mic pulse" id="mic">🎤 按我回答</button><div class="ctrl" id="pm" style="display:none;grid-template-columns:1fr 1fr"><button class="big alt" id="yes">✓ 會</button><button class="big ghost" id="no">還不會</button></div></div>${dots(i,n)}</div>${backBtn()}`;
+ bindBack();let done=false;const b=$('#mic'),h=$('#hd');
+ const end=async ok=>{if(done)return;done=true;b.disabled=true;$('#ans').classList.remove('hide');
+  if(ok){h.innerHTML='🎉 答對了！';await award($('#stg'));await say(PRAISE[Math.random()*PRAISE.length|0],'en')}
+  else{if(o.carry)carry(o.carry,o.key);h.innerHTML=o.carry==='carryS'?'沒關係，明天再練 💪':'沒關係 😊';await say('Nice try!','en');if(o.carry==='carryS')await say('沒關係，明天再練','zh',{queue:1})}
+  await wait(500);res()};
+ if(!micOK){b.style.display='none';$('#pm').style.display='grid';$('#yes').onclick=()=>end(true);$('#no').onclick=()=>end(false)}
+ b.onclick=async()=>{if(done||b.classList.contains('on'))return;b.classList.remove('pulse');b.classList.add('on');b.textContent='👂 我在聽…';const r=await listen('en',o.target);b.classList.remove('on');
+  if(!r){micOK=false;b.style.display='none';$('#pm').style.display='grid';$('#yes').onclick=()=>end(true);$('#no').onclick=()=>end(false);return}
+  if(r.heard)h.innerHTML='我聽到：「'+esc(r.heard)+'」';
+  if(!r.heard&&!o.tried){o.tried=1;b.textContent='🎤 再說一次';h.innerHTML='沒聽到聲音耶，大聲一點！';return}
+  end(r.ok)};
+ setTimeout(()=>say(o.ask,'zh'),350)})}
+const quizWord=(c,i,n)=>quizItem(c,i,n,{prompt:'這是什麼？用英文說！',ask:'這是什麼？用英文說說看',target:c.w,key:c.w,carry:'carryW'});
+const quizSent=(c,i,n)=>quizItem(c,i,n,{prompt:'這句英文怎麼說？',zh:1,ask:c.zh.replace(/[。！？]/g,'')+'，英文怎麼說？',target:c.e,key:c.e,carry:'carryS'});
 function sentItem(c,i,n){return new Promise(async res=>{sfx('in');
  app.innerHTML=`<div class="play"><div class="prompt" id="pr"></div><div class="stage u${c.u}" id="stg" style="width:min(60vw,28vh,280px)">${c.pair?`<div class="pic two"><span class="flip">${c.p}</span><span>${c.p}</span></div>`:`<div class="pic${(()=>{try{return [...new Intl.Segmenter().segment(c.p)].length>1}catch(e){return false}})()?' two':''}">${c.p}</div>`}</div>
  <div class="word" id="zw" style="font-size:clamp(24px,6vw,38px);color:var(--teal)">${esc(c.zh)}</div><div class="word" id="ew" style="font-size:clamp(28px,7.5vw,50px)">${esc(c.e)}</div>

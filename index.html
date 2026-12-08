@@ -138,13 +138,13 @@ const V=[
 {u:2,w:'one',zh:'一',p:'🍎',n:1},{u:2,w:'two',zh:'二',p:'🐥',n:2},{u:2,w:'three',zh:'三',p:'🎈',n:3},{u:2,w:'four',zh:'四',p:'🍓',n:4},{u:2,w:'five',zh:'五',p:'🐟',n:5},{u:2,w:'six',zh:'六',n:6},{u:2,w:'seven',zh:'七',n:7},{u:2,w:'eight',zh:'八',n:8},{u:2,w:'nine',zh:'九',n:9},{u:2,w:'ten',zh:'十',n:10},
 
 {u:3,w:'eyes',zh:'眼睛',p:'👀'},{u:3,w:'ears',zh:'耳朵',p:'👂',pair:1},{u:3,w:'nose',zh:'鼻子',p:'👃'},{u:3,w:'mouth',zh:'嘴巴',p:'👄'},{u:3,w:'hand',zh:'手',p:'✋'},{u:3,w:'foot',zh:'腳',p:'🦶'},{u:3,w:'leg',zh:'腿',p:'🦵'},{u:3,w:'finger',zh:'手指',p:'👆'},{u:3,w:'tooth',zh:'牙齒',p:'🦷'},
-{u:4,w:'milk',zh:'牛奶',p:'🥛'},{u:4,w:'juice',zh:'果汁',p:'🧃'},{u:4,w:'tea',zh:'茶',p:'🍵'},{u:4,w:'water',zh:'水',p:'💧'}
+{u:4,w:'water',zh:'水',p:'💧'},{u:4,w:'milk',zh:'牛奶',p:'🥛'},{u:4,w:'chocolate milk',zh:'巧克力牛奶',p:'🍫🥛'},{u:4,w:'juice',zh:'果汁',p:'🧃'},{u:4,w:'sparkling water',zh:'氣泡水',p:'🫧💧'},{u:4,w:'cola',zh:'可樂',p:'🥤'},{u:4,w:'strawberry cookies',zh:'草莓餅乾',p:'🍓🍪'},{u:4,w:'strawberry bread',zh:'草莓麵包',p:'🍓🍞'}
 ];
 const SENT=[
 {u:1,p:'👩‍🏫',e:'Good morning, teacher!',zh:'老師早安！'},{u:1,p:'👋',e:'Goodbye!',zh:'再見！'},{u:1,p:'🏠',e:"I'm going home.",zh:'我要回家了。'},
 {u:2,p:'🔢',e:'How many?',zh:'有幾個？'},{u:2,p:'🧍',e:'Stand up, please.',zh:'請站起來。'},{u:2,p:'🪑',e:'Sit down, please.',zh:'請坐下。'},
 {u:3,p:'👂',e:'How many ears?',zh:'有幾個耳朵？',pair:1},{u:3,p:'🗣️',e:'Repeat after me.',zh:'跟我念。'},{u:3,p:'👀',e:'Touch your eyes.',zh:'摸摸你的眼睛。'},
-{u:4,p:'🥛',e:'Milk, please.',zh:'請給我牛奶。'},{u:4,p:'🤲',e:'Here you go.',zh:'給你。'},{u:4,p:'🙏',e:'Thank you!',zh:'謝謝你！'},{u:4,p:'😊',e:"You're welcome.",zh:'不客氣。'},{u:4,p:'🧃',e:'I like juice.',zh:'我喜歡果汁。'},{u:4,p:'🍵',e:'Tea, please.',zh:'請給我茶。'}
+{u:4,p:'🥛',e:'Milk, please.',zh:'請給我牛奶。'},{u:4,p:'🤲',e:'Here you go.',zh:'給你。'},{u:4,p:'🙏',e:'Thank you!',zh:'謝謝你！'},{u:4,p:'😊',e:"You're welcome.",zh:'不客氣。'},{u:4,p:'💧',e:'Water, please.',zh:'請給我水。'},{u:4,p:'🍫🥛',e:'Chocolate milk, please.',zh:'請給我巧克力牛奶。'},{u:4,p:'🍓🍪',e:'I like strawberry cookies.',zh:'我喜歡草莓餅乾。'},{u:4,p:'🍓🍞',e:'I like strawberry bread.',zh:'我喜歡草莓麵包。'}
 ];
 const MOVES=[['Stand up!','🧍',2],['Sit down!','🪑',2],['Touch your nose!','👃',3],['Touch your eyes!','👀',3],['Touch your ears!','👂',3],['Touch your mouth!','👄',3],['Touch your hair!','💇',3],['Wave goodbye!','👋',1],['Clap, clap, clap!','👏',0],['Jump, jump, jump!','🐸',0],['Drink your milk!','🥛',4],['Say good morning!','🌞',1]];
 const COUNT_ITEMS=['🥛','🧃','🍵','🍎','🐥','🎈','🍓','🐟','👀'];
@@ -220,15 +220,15 @@ function stickerPop(i){return new Promise(res=>{const [e,n]=STICKERS[i];sfx('fan
 /* ---------- pictures ---------- */
 function pic(c){if(c.n)return `<div class="digit" ${c.n>9?`style="font-size:min(44vw,28vh,220px)"`:""}>${c.n}</div>`;
  if(c.pair)return `<div class="pic two"><span class="flip">${c.p}</span><span>${c.p}</span></div>`;
- return `<div class="pic">${c.p}</div>`}
-function mix(pool,key,n){const L=pool.filter(x=>!isKnown(key(x))).sort(()=>Math.random()-.5),K=pool.filter(x=>isKnown(key(x))).sort((a,b)=>known[key(a)]-known[key(b)]);const rv=Math.min(K.length,L.length?(Math.random()<.5?1:2):n);const out=[...K.slice(0,rv),...L.slice(0,n-rv)];while(out.length<n&&pool.length)out.push(pool[out.length%pool.length]);return out.sort(()=>Math.random()-.5)}
+ let m=1;try{m=[...new Intl.Segmenter().segment(c.p)].length}catch(e){}return `<div class="pic${m>1?' two':''}">${c.p}</div>`}
+function mix(pool,key,n){const P=[...pool].sort(()=>Math.random()-.5);const o=[];while(o.length<n&&P.length)o.push(P[o.length%P.length]);return o;const L=pool.filter(x=>!isKnown(key(x))).sort(()=>Math.random()-.5),K=pool.filter(x=>isKnown(key(x))).sort((a,b)=>known[key(a)]-known[key(b)]);const rv=Math.min(K.length,L.length?(Math.random()<.5?1:2):n);const out=[...K.slice(0,rv),...L.slice(0,n-rv)];while(out.length<n&&pool.length)out.push(pool[out.length%pool.length]);return out.sort(()=>Math.random()-.5)}
 function pick(n,f){const pool=V.filter(c=>units.includes(c.u)&&(!f||f(c)));if(!pool.length)return V.slice(0,n);return mix(pool,c=>c.w,n);
  const sc=pool.map(c=>[c,Math.random()+Math.min(3,miss[c.w]||0)*.35]).sort((a,b)=>b[1]-a[1]).map(x=>x[0]);const out=[];while(out.length<n)out.push(sc[out.length%sc.length]);return out}
 
 /* ---------- screens ---------- */
 function home(){stopSong();ovs.innerHTML='';const done=lastDone===today()&&!ses;
  app.innerHTML=`<div class="play" style="margin-top:2vh"><svg style="width:min(80vw,340px);max-height:34vh" viewBox="0 0 300 240" aria-hidden="true"><ellipse cx="150" cy="222" rx="118" ry="12" fill="rgba(0,0,0,.12)"/><circle cx="246" cy="44" r="30" fill="#ffc531"/><g fill="#fff" stroke="#3a2410" stroke-width="4"><ellipse cx="118" cy="62" rx="17" ry="50" transform="rotate(-12 118 62)"/><ellipse cx="174" cy="62" rx="17" ry="50" transform="rotate(12 174 62)"/><ellipse cx="146" cy="178" rx="62" ry="46"/><circle cx="146" cy="128" r="50"/></g><ellipse cx="118" cy="62" rx="7" ry="34" fill="#ffb3b8" transform="rotate(-12 118 62)"/><ellipse cx="174" cy="62" rx="7" ry="34" fill="#ffb3b8" transform="rotate(12 174 62)"/><circle cx="128" cy="124" r="6" fill="#3a2410"/><circle cx="164" cy="124" r="6" fill="#3a2410"/><circle cx="114" cy="142" r="9" fill="#ffb3b8" opacity=".7"/><circle cx="178" cy="142" r="9" fill="#ffb3b8" opacity=".7"/><path d="M138 142q8 10 16 0" fill="none" stroke="#3a2410" stroke-width="4" stroke-linecap="round"/><rect x="186" y="150" width="78" height="56" rx="12" fill="#ff5f4e" stroke="#3a2410" stroke-width="4"/><text x="225" y="187" font-size="26" text-anchor="middle" fill="#fff" font-family="Baloo 2,sans-serif" font-weight="800">Hi!</text><path d="M60 40l6 12 13 2-10 9 3 13-12-7-12 7 3-13-10-9 13-2z" fill="#ffc531" stroke="#3a2410" stroke-width="3"/></svg><h1 style="text-align:center">${done?'今天完成囉！明天見':'Hi, '+esc(name)+'!'}</h1>
- <p class="sub" style="text-align:center;font-size:19px">${Object.keys(known).length?'⭐ 已經會了 '+Object.keys(known).length+' 個':''}</p>
+ 
  <button class="big" id="go" style="max-width:520px;min-height:96px;font-size:32px">${done?'▶ 再玩一次':'▶ 開始今天的冒險'}</button></div>`;
  $('#go').onclick=()=>{actx();startSession();nextStep()};tick()}
 
@@ -254,7 +254,7 @@ const dots=(i,n)=>`<div class="dots">${Array.from({length:n},(_,k)=>`<i class="$
 
 /* ---------- microphone ---------- */
 const Rec=window.SpeechRecognition||window.webkitSpeechRecognition;let micOK=!!Rec;
-const ALIAS={one:['won','1'],two:['to','too','2'],three:['tree','free','3'],four:['for','fore','4'],five:['5'],six:['6','sex','sics'],seven:['7'],eight:['8','ate','a'],nine:['9','nein','night'],ten:['10','then','tin'],hand:['hands','and'],foot:['feet','food','put'],leg:['legs','lag'],arm:['arms','um'],finger:['fingers'],tooth:['teeth','truth'],tea:['tee','t','ti'],eyes:['eye','ice','is',"i's",'eyes'],ears:['ear','years','here'],hair:['here','hare','hear','air'],nose:['knows','no'],mouth:['mouse','mouths'],mommy:['mom','mummy','mama','mommie','mami'],daddy:['dad','dady','dandy','papa'],teacher:['teachers'],juice:['juices','deuce'],milk:['milks'],water:['waters','what'],goodbye:['bye','good-bye'],morning:['mornin'],thank:['thanks','tank'],welcome:['welcomed']};
+const ALIAS={cola:['coke','cora','color'],chocolate:['chocolates'],sparkling:['sparkle'],strawberry:['strawberries'],cookies:['cookie'],bread:['bed','bret'],one:['won','1'],two:['to','too','2'],three:['tree','free','3'],four:['for','fore','4'],five:['5'],six:['6','sex','sics'],seven:['7'],eight:['8','ate','a'],nine:['9','nein','night'],ten:['10','then','tin'],hand:['hands','and'],foot:['feet','food','put'],leg:['legs','lag'],arm:['arms','um'],finger:['fingers'],tooth:['teeth','truth'],tea:['tee','t','ti'],eyes:['eye','ice','is',"i's",'eyes'],ears:['ear','years','here'],hair:['here','hare','hear','air'],nose:['knows','no'],mouth:['mouse','mouths'],mommy:['mom','mummy','mama','mommie','mami'],daddy:['dad','dady','dandy','papa'],teacher:['teachers'],juice:['juices','deuce'],milk:['milks'],water:['waters','what'],goodbye:['bye','good-bye'],morning:['mornin'],thank:['thanks','tank'],welcome:['welcomed']};
 const ZD={'1':'一','2':'二','3':'三','4':'四','5':'五','6':'六','7':'七','8':'八','9':'九'};
 const normE=t=>(' '+String(t).toLowerCase().replace(/[^a-z0-9' ]/g,' ').replace(/\s+/g,' ')+' ');
 const normZ=t=>String(t).replace(/[1-5]/g,d=>ZD[d]).replace(/[^一-鿿]/g,'').replace(/兩/g,'二');
@@ -304,19 +304,24 @@ function quiz(target){return new Promise(res=>{let tries=0,busy=false;const b=$(
   if(r.ok){h.innerHTML='✅ 還記得！好棒';res(true)}
   else if(tries<2){sfx('pop');h.innerHTML=(r.heard?'我聽到「'+esc(r.heard)+'」，':'')+'再想想看，再說一次';b.textContent='🎤 再說一次'}
   else{h.innerHTML='忘記了沒關係，我們再練一次';res(false)}}})}
-async function practice(key,target,lead,isWord){
- if(isKnown(key)){$('#pr').textContent='考考你！英文怎麼說？';setTimeout(()=>say('考考你，'+(isWord?'這個英文怎麼說？':'這句英文怎麼說？'),'zh'),300);
-  const ok=await quiz(target);if(ok){markKnown(key,true);await award($('#stg'));await say(target,'en');await say(CHEER[Math.random()*CHEER.length|0],'en',{queue:1});await wait(400);return}
-  markKnown(key,false);$('#stk').style.display='';$('#rp').style.display='';await wait(500)}
- $('#pr').textContent=isWord?'聽我說，再換你說':'一遍中文、一遍英文，再換你說';
- await drill(key,target,lead)}
-const cardHTML=(c,i,n)=>`<div class="play"><div class="prompt" id="pr"></div><div class="stage u${c.u}" id="stg">${pic(c)}</div><div class="word" id="wd">${isKnown(c.w)?'':esc(c.w)}</div><div style="width:min(100%,560px);display:flex;flex-direction:column;gap:12px">${panelHTML()}</div>${dots(i,n)}</div>${backBtn()}`;
+async function practice(key,target,lead,isWord){$('#stk').style.display='none';
+ $('#pr').textContent=isWord?'聽我說，再跟著說一遍':'一遍中文、一遍英文，再跟著說';
+ await new Promise(res=>{const b=$('#mic'),h=$('#hd');let busy=false,done=false;
+  const good=async()=>{if(done)return;done=true;b.disabled=true;h.innerHTML='👏 說得好！';await award($('#stg'));await say(CHEER[Math.random()*CHEER.length|0],'en');await wait(400);res()};
+  const turn=async()=>{b.disabled=true;b.textContent='🔊 先聽我說…';await lead();b.disabled=false;b.textContent='🎤 換你說';b.classList.add('pulse')};
+  if(!micOK){b.style.display='none';$('#nomic').style.display='flex';$('#nomic').textContent='✓ 說好了';$('#nomic').onclick=good}
+  b.onclick=async()=>{if(busy||b.disabled)return;busy=true;b.classList.remove('pulse');b.classList.add('on');b.textContent='👂 我在聽…';const r=await listen('en',target);b.classList.remove('on');busy=false;
+   if(!r||r.heard)return good();
+   b.textContent='🎤 再說一次';h.innerHTML='沒聽到聲音耶，大聲一點再說一次！';say('大聲一點，再說一次','zh')};
+  $('#rp').onclick=()=>{if(!busy)lead()};
+  turn()})}
+const cardHTML=(c,i,n)=>`<div class="play"><div class="prompt" id="pr"></div><div class="stage u${c.u}" id="stg">${pic(c)}</div><div class="word" id="wd">${esc(c.w)}</div><div style="width:min(100%,560px);display:flex;flex-direction:column;gap:12px">${panelHTML()}</div>${dots(i,n)}</div>${backBtn()}`;
 function flashItem(c,i,n){return new Promise(async res=>{sfx('in');app.innerHTML=cardHTML(c,i,n);bindBack();
  await practice(c.w,c.w,async()=>{$('#wd').textContent=c.w;await say(c.w,'en',{rate:.75})},true);res()})}
 const peekItem=flashItem;
 function sentItem(c,i,n){return new Promise(async res=>{sfx('in');
- app.innerHTML=`<div class="play"><div class="prompt" id="pr"></div><div class="stage u${c.u}" id="stg" style="width:min(60vw,28vh,280px)">${c.pair?`<div class="pic two"><span class="flip">${c.p}</span><span>${c.p}</span></div>`:`<div class="pic">${c.p}</div>`}</div>
- <div class="word" id="zw" style="font-size:clamp(24px,6vw,38px);color:var(--teal)">${esc(c.zh)}</div><div class="word" id="ew" style="font-size:clamp(28px,7.5vw,50px)">${isKnown(c.e)?'':esc(c.e)}</div>
+ app.innerHTML=`<div class="play"><div class="prompt" id="pr"></div><div class="stage u${c.u}" id="stg" style="width:min(60vw,28vh,280px)">${c.pair?`<div class="pic two"><span class="flip">${c.p}</span><span>${c.p}</span></div>`:`<div class="pic${(()=>{try{return [...new Intl.Segmenter().segment(c.p)].length>1}catch(e){return false}})()?' two':''}">${c.p}</div>`}</div>
+ <div class="word" id="zw" style="font-size:clamp(24px,6vw,38px);color:var(--teal)">${esc(c.zh)}</div><div class="word" id="ew" style="font-size:clamp(28px,7.5vw,50px)">${esc(c.e)}</div>
  <div style="width:min(100%,560px);display:flex;flex-direction:column;gap:12px">${panelHTML()}</div>${dots(i,n)}</div>${backBtn()}`;
  bindBack();
  await practice(c.e,c.e,async()=>{const z=$('#zw'),e=$('#ew');e.textContent=c.e;z.style.opacity=1;e.style.opacity=.3;await say(c.zh,'zh',{force:1});await wait(250);z.style.opacity=.5;e.style.opacity=1;await say(c.e,'en',{rate:.75})},false);res()})}

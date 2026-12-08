@@ -195,7 +195,10 @@ function sfx(k){const a=actx();if(!a)return;const t=a.currentTime+.02;
 const syn=window.speechSynthesis;let enV=null,zhV=null;
 function pickV(){if(!syn)return;const vs=syn.getVoices();enV=vs.find(v=>/en[-_]US/i.test(v.lang)&&/samantha|google us|aria|jenny|ava|allison/i.test(v.name))||vs.find(v=>/en[-_]US/i.test(v.lang))||vs.find(v=>/^en/i.test(v.lang))||null;zhV=vs.find(v=>/zh[-_]TW/i.test(v.lang))||vs.find(v=>/zh[-_](HK|Hant)/i.test(v.lang))||vs.find(v=>/^zh/i.test(v.lang))||null}
 if(syn){pickV();syn.onvoiceschanged=pickV}
-function say(text,lang,opt){opt=opt||{};return new Promise(res=>{if(!syn||(lang==='zh'&&!zhOn&&!opt.force)){res();return}try{const u=new SpeechSynthesisUtterance(text);if(lang==='zh'){u.lang='zh-TW';if(zhV)u.voice=zhV;u.rate=1.05}else{u.lang='en-US';if(enV)u.voice=enV;u.rate=opt.rate||.82;u.pitch=1.15}let done=false;const fin=()=>{if(!done){done=true;res()}};u.onend=fin;u.onerror=fin;if(!opt.queue)syn.cancel();syn.speak(u);setTimeout(fin,Math.max(2500,text.length*180))}catch(e){res()}})}
+function say(text,lang,opt){opt=opt||{};return new Promise(res=>{if(!syn||(lang==='zh'&&!zhOn&&!opt.force)){res();return}try{const u=new SpeechSynthesisUtterance(text);if(lang==='zh'){u.lang='zh-TW';if(zhV)u.voice=zhV;u.rate=1.05}else{u.lang='en-US';if(enV)u.voice=enV;u.rate=opt.rate||.82;u.pitch=1.15}let done=false;const fin=()=>{if(!done){done=true;res()}};u.onend=fin;u.onerror=fin;let started=false;u.onstart=()=>{started=true};const go=()=>{try{syn.resume()}catch(e){}syn.speak(u)};
+ if(!opt.queue&&(syn.speaking||syn.pending)){syn.cancel();setTimeout(go,150)}else go();
+ setTimeout(()=>{if(!started&&!done){try{syn.cancel()}catch(e){}setTimeout(()=>{try{syn.resume()}catch(e){}syn.speak(u)},150)}},1200);
+ setTimeout(fin,Math.max(3500,text.length*180+1500))}catch(e){res()}})}
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 
 /* ---------- session ---------- */
@@ -302,12 +305,13 @@ function score(lang,target,heard){if(lang==='zh'){const T=[...new Set(normZ(targ
  return ws.filter(w=>H.includes(' '+w+' ')||(ALIAS[w]||[]).some(x=>H.includes(' '+x+' '))||H.includes(' '+w.replace(/s$/,'')+' ')).length/ws.length}
 function listen(lang,target){return new Promise(res=>{if(!micOK){res(null);return}let r;try{r=new Rec()}catch(e){micOK=false;res(null);return}
  r.lang=lang==='zh'?'zh-TW':'en-US';r.continuous=false;r.interimResults=true;r.maxAlternatives=5;let best=-1,heard='',done=false,quiet=null;
- const fin=()=>{if(done)return;done=true;clearTimeout(quiet);try{r.stop()}catch(e){}try{if(ac&&ac.resume)ac.resume()}catch(e){}res({heard,ok:best>=(lang==='zh'?.5:.6)})};
+ let ended=false;const fin=()=>{if(done)return;done=true;clearTimeout(quiet);try{r.abort()}catch(e){try{r.stop()}catch(e2){}}const out={heard,ok:best>=(lang==='zh'?.5:.6)};
+  const back=()=>{try{if(ac&&ac.resume)ac.resume()}catch(e){}setTimeout(()=>res(out),400)};if(ended)back();else{let b2=false;const once=()=>{if(!b2){b2=true;back()}};r.onend=once;setTimeout(once,1000)}};
  r.onresult=e=>{const last=e.results[e.results.length-1];let all='';for(let k=0;k<e.results.length;k++)all+=' '+e.results[k][0].transcript;
   [all,...Array.from(last).map(x=>x.transcript)].forEach(h=>{h=(h||'').trim();if(!h)return;const m=score(lang,target,h);if(m>best){best=m;heard=h}});
   clearTimeout(quiet);if(best>=(lang==='zh'?.5:.6)||last.isFinal)fin();else quiet=setTimeout(fin,1400)};
- r.onerror=e=>{if(e.error==='not-allowed'||e.error==='service-not-allowed')micOK=false;fin()};r.onend=()=>setTimeout(fin,300);
- try{syn&&syn.cancel()}catch(e){}try{if(ac&&ac.suspend)ac.suspend()}catch(e){}
+ r.onerror=e=>{if(e.error==='not-allowed'||e.error==='service-not-allowed')micOK=false;fin()};r.onend=()=>{ended=true;setTimeout(fin,300)};
+ try{syn&&(syn.speaking||syn.pending)&&syn.cancel()}catch(e){}try{if(ac&&ac.suspend)ac.suspend()}catch(e){}
  setTimeout(()=>{try{r.start()}catch(e){micOK=false;fin();return}setTimeout(fin,9000)},300)})}
 /* big mic button: calls onOK when heard right; parent ✓ always works too */
 let known=store.get('known',{});
@@ -332,7 +336,7 @@ function drill(key,target,lead){return new Promise(res=>{let streak=0,tries=0,bu
   if(tries>=9)return finish(false);
   await wait(600);turn()};
  $('#nomic').onclick=()=>{streak++;dots();if(streak>=3)finish(true);else turn()};
- $('#rp').onclick=()=>{if(!busy)lead()};
+ $('#rp').onclick=()=>{const rb=$('#rp');rb.style.transform='scale(.95)';setTimeout(()=>rb.style.transform='',150);if(busy){h.innerHTML='👂 我正在聽你說，說完再按我';return}lead()};
  turn()})}
 /* review: picture only, kid says it without help */
 function quiz(target){return new Promise(res=>{let tries=0,busy=false;const b=$('#mic'),h=$('#hd');$('#stk').style.display='none';$('#rp').style.display='none';
@@ -356,7 +360,7 @@ async function practice(key,target,lead,isWord){const reps=isWord?5:1;const st=$
   b.onclick=async()=>{if(busy||b.disabled)return;busy=true;b.classList.remove('pulse');b.classList.add('on');b.textContent='👂 我在聽…';const r=await listen('en',target);b.classList.remove('on');busy=false;
    if(!r||r.heard){h.innerHTML='';return step()}
    b.textContent='🎤 再說一次';h.innerHTML='沒聽到聲音耶，大聲一點再說一次！';say('大聲一點，再說一次','zh')};
-  $('#rp').onclick=()=>{if(!busy)lead()};
+  $('#rp').onclick=()=>{const rb=$('#rp');rb.style.transform='scale(.95)';setTimeout(()=>rb.style.transform='',150);if(busy){h.innerHTML='👂 我正在聽你說，說完再按我';return}lead()};
   turn()})}
 const cardHTML=(c,i,n)=>`<div class="play"><div class="prompt" id="pr"></div><div class="stage u${c.u}" id="stg">${pic(c)}</div><div class="word" id="wd">${esc(c.w)}</div><div style="width:min(100%,560px);display:flex;flex-direction:column;gap:12px">${panelHTML()}</div>${dots(i,n)}</div>${backBtn()}`;
 function flashItem(c,i,n){return new Promise(async res=>{sfx('in');app.innerHTML=cardHTML(c,i,n);bindBack();

@@ -228,11 +228,11 @@ function home(){stopSong();const done=lastDone===today()&&!ses;
  ${(()=>{const [e,t,z,id]=todaySong();return `<a class="big sky" style="margin-top:14px;text-decoration:none;font-size:22px;flex-wrap:wrap;padding:8px;line-height:1.2;text-align:center" href="https://www.youtube.com/watch?v=${id}" target="_blank" rel="noopener">${e} 今天的英文歌：${esc(t)}<small style="width:100%;text-align:center;font-size:15px;font-weight:700">${esc(z)}・YouTube</small></a>`})()}</div>
  <svg viewBox="0 0 300 240" aria-hidden="true"><ellipse cx="150" cy="222" rx="118" ry="12" fill="rgba(0,0,0,.12)"/><circle cx="246" cy="44" r="30" fill="#ffc531"/><g fill="#fff" stroke="#3a2410" stroke-width="4"><ellipse cx="118" cy="62" rx="17" ry="50" transform="rotate(-12 118 62)"/><ellipse cx="174" cy="62" rx="17" ry="50" transform="rotate(12 174 62)"/><ellipse cx="146" cy="178" rx="62" ry="46"/><circle cx="146" cy="128" r="50"/></g><ellipse cx="118" cy="62" rx="7" ry="34" fill="#ffb3b8" transform="rotate(-12 118 62)"/><ellipse cx="174" cy="62" rx="7" ry="34" fill="#ffb3b8" transform="rotate(12 174 62)"/><circle cx="128" cy="124" r="6" fill="#3a2410"/><circle cx="164" cy="124" r="6" fill="#3a2410"/><circle cx="114" cy="142" r="9" fill="#ffb3b8" opacity=".7"/><circle cx="178" cy="142" r="9" fill="#ffb3b8" opacity=".7"/><path d="M138 142q8 10 16 0" fill="none" stroke="#3a2410" stroke-width="4" stroke-linecap="round"/><rect x="186" y="150" width="78" height="56" rx="12" fill="#ff5f4e" stroke="#3a2410" stroke-width="4"/><text x="225" y="187" font-size="26" text-anchor="middle" fill="#fff" font-family="Baloo 2,sans-serif" font-weight="800">Hi!</text><path d="M60 40l6 12 13 2-10 9 3 13-12-7-12 7 3-13-10-9 13-2z" fill="#ffc531" stroke="#3a2410" stroke-width="3"/></svg></section>
  <div class="tiles">
- <button class="tile" data-g="flash"><span class="em">🖼️</span><b>看圖說單字</b><small>中文是什麼？英文是什麼？</small></button>
- <button class="tile" data-g="sent"><span class="em">💬</span><b>看圖學句子</b><small>這句英文是什麼意思？</small></button>
+ <button class="tile" data-g="flash"><span class="em">🖼️</span><b>看圖說單字</b><small>看圖說英文</small></button>
+ <button class="tile" data-g="sent"><span class="em">💬</span><b>看圖學句子</b><small>聽一句，跟著說</small></button>
  <button class="tile" data-g="book"><span class="em">📒</span><b>貼紙簿</b><small>${sc.length} / ${STICKERS.length}</small></button></div>
  <div class="units"><b style="font-size:15px">要練的單元：</b>${[1,2,3,4].map(u=>`<button class="chip ${units.includes(u)?'on':''}" data-u="${u}">U${u} ${['','早安','數字','五官','點心'][u]}</button>`).join('')}</div>
- <p class="note">🎤 按紫色麥克風讓 ${esc(name)} 自己說，說對會自動過關（第一次會問能不能用麥克風，請按允許）。聽不準時爸媽按 ⭐ 也可以。<br>玩法：單字和句子會輪流出現。單字：先問中文、再問英文；句子：念英文給他聽，問他是什麼意思。說對了按 ⭐，不會就按提示，跟著說一次也拿星星。每 ${PER} 顆星星換一張動物貼紙。時間到會自動說再見，留一點「還想玩」的感覺。</p>`;
+ <p class="note">🎤 按紫色麥克風讓 ${esc(name)} 自己說，說對會自動過關（第一次會問能不能用麥克風，請按允許）。聽不準時爸媽按 ⭐ 也可以。<br>玩法：單字和句子會輪流出現。單字：看圖說英文；句子：聽一句英文，跟著說（按 💡 可以看中文意思）。說對了按 ⭐，不會就按提示，跟著說一次也拿星星。每 ${PER} 顆星星換一張動物貼紙。時間到會自動說再見，留一點「還想玩」的感覺。</p>`;
  $('#go').onclick=()=>{actx();if(!ses)startSession();nextStep()};
  app.querySelectorAll('.tile').forEach(b=>b.onclick=()=>{actx();const g=b.dataset.g;if(g==='songs')return songList();if(g==='book')return book();if(!ses)startSession();run(g)});
  app.querySelectorAll('.chip').forEach(b=>b.onclick=()=>{const u=+b.dataset.u;units=units.includes(u)?units.filter(x=>x!==u):[...units,u].sort();if(!units.length)units=[u];store.set('units',units);home()});
@@ -242,7 +242,7 @@ function backBtn(){return `<button class="icon back" id="bk" aria-label="回首�
 function bindBack(){const b=$('#bk');if(b)b.onclick=()=>{syn&&syn.cancel();home()}}
 
 function nextStep(){if(!ses)return home();if(ses.timeUp)return finale();const g=PL[ses.step%PL.length];ses.step++;intro(g)}
-const GINFO={flash:['🖼️','看圖說單字','中文是什麼？英文是什麼？'],sent:['💬','看圖學句子','這句英文是什麼意思？'],peek:['☁️','雲朵躲貓貓','點雲朵，猜猜看！'],count:['🔢','數一數','How many?'],move:['🧍','聽口令動一動','聽英文，做動作！']};
+const GINFO={flash:['🖼️','看圖說單字','英文怎麼說？'],sent:['💬','看圖學句子','聽一句英文，跟著說！'],peek:['☁️','雲朵躲貓貓','點雲朵，猜猜看！'],count:['🔢','數一數','How many?'],move:['🧍','聽口令動一動','聽英文，做動作！']};
 function intro(g){if(g.startsWith('song'))return songPlay(+g.slice(4),true);const [e,t,s]=GINFO[g];sfx('in');
  app.innerHTML=`<div class="play" style="margin-top:6vh"><div class="em bob" style="font-size:120px">${e}</div><h1 style="text-align:center">${t}</h1><p class="sub" style="font-size:22px">${s}</p><button class="big" id="st" style="max-width:420px">開始！</button></div>${backBtn()}`;
  bindBack();say('下一關，'+t,'zh');$('#st').onclick=()=>run(g)}
@@ -287,31 +287,31 @@ function zhStep(c,pre){return new Promise(r=>{$('#pr').textContent='中文是什
  $('#hz').onclick=()=>{pre&&pre();$('#zw').classList.remove('hide');say(c.zh,'zh',{force:1})};
  $('#oz').onclick=go;
  setTimeout(()=>say(name+'，這是什麼？中文是什麼？','zh'),350)})}
-function enStep(c,res,pre,fast){$('#pr').textContent='英文是什麼？';let helped=false,gone=false;
+function enStep(c,res,pre,fast){$('#pr').textContent='英文怎麼說？';let helped=false,gone=false;
  const win=async()=>{if(gone)return;gone=true;pre&&pre();$('#wd').classList.remove('hide');miss[c.w]=Math.max(0,(miss[c.w]||0)+(helped?1:-1));store.set('miss',miss);await wait(300);await award($('#stg'));await say(c.w,'en');await say(fast&&fast()?'Wow! So fast!':CHEER[Math.random()*CHEER.length|0],'en',{queue:1});await wait(400);res()};
  const m=micRow('en',c.w,win);
  $('#cx').innerHTML=`${m.html}<div class="ctrl"><button class="big sky" id="hp">🔊 聽英文</button><button class="big ghost" id="ok">⭐ 英文說對了</button></div>`;m.bind();
- say('英文是什麼？','zh');
+ setTimeout(()=>say(name+'，這個英文怎麼說？','zh'),350);
  $('#hp').onclick=()=>{helped=true;pre&&pre();$('#wd').classList.remove('hide');say(c.w,'en');setTimeout(()=>say('跟著說一次','zh',{queue:1}),300)};
  $('#ok').onclick=win}
 const cardHTML=(c,i,n,extra)=>`<div class="play"><div class="prompt" id="pr"></div><div class="stage u${c.u}" id="stg">${pic(c)}${extra||''}</div><div class="zh hide word" id="zw" style="font-size:clamp(26px,6vw,40px);color:var(--teal);margin:0">${esc(c.zh)}</div><div class="word hide" id="wd">${esc(c.w)}</div><div id="cx" style="width:min(100%,560px);display:flex;flex-direction:column;gap:12px"></div>${dots(i,n)}</div>${backBtn()}`;
-function flashItem(c,i,n){return new Promise(async res=>{sfx('in');app.innerHTML=cardHTML(c,i,n);bindBack();await zhStep(c);enStep(c,res)})}
+function flashItem(c,i,n){return new Promise(async res=>{sfx('in');app.innerHTML=cardHTML(c,i,n);bindBack();enStep(c,res)})}
 function peekItem(c,i,n){return new Promise(async res=>{sfx('in');app.innerHTML=cardHTML(c,i,n,`<div class="clouds">${Array.from({length:9},()=>`<button class="cloud" aria-label="雲朵">?</button>`).join('')}</div>`);bindBack();let open=0;
  app.querySelectorAll('.cloud').forEach(b=>b.onclick=()=>{b.classList.add('gone');sfx('pop');open++});
  const clear=()=>app.querySelectorAll('.cloud:not(.gone)').forEach((b,k)=>setTimeout(()=>{b.classList.add('gone');sfx('pop')},k*60));
- await zhStep(c,clear);clear();enStep(c,res,clear,()=>open<=3)})}
+ enStep(c,res,clear,()=>open<=3)})}
 
 function sentItem(c,i,n){return new Promise(res=>{sfx('in');let helped=false,gone=false;
  const win=async()=>{if(gone)return;gone=true;$('#zw').classList.remove('hide');miss[c.e]=Math.max(0,(miss[c.e]||0)+(helped?1:-1));store.set('miss',miss);await award($('#stg'));await say(c.e,'en');await say(CHEER[Math.random()*CHEER.length|0],'en',{queue:1});await wait(400);res()};
- const m=micRow('zh',c.zh,win);
- app.innerHTML=`<div class="play"><div class="prompt">這句英文是什麼意思？</div><div class="stage u${c.u}" id="stg" style="width:min(70vw,34vh,320px)">${c.pair?`<div class="pic two"><span class="flip">${c.p}</span><span>${c.p}</span></div>`:`<div class="pic">${c.p}</div>`}</div>
+ const m=micRow('en',c.e,win);
+ app.innerHTML=`<div class="play"><div class="prompt">跟著說這句英文！</div><div class="stage u${c.u}" id="stg" style="width:min(70vw,34vh,320px)">${c.pair?`<div class="pic two"><span class="flip">${c.p}</span><span>${c.p}</span></div>`:`<div class="pic">${c.p}</div>`}</div>
  <div class="word" style="font-size:clamp(30px,8vw,52px)">${esc(c.e)}</div><div class="word hide" id="zw" style="font-size:clamp(26px,6vw,40px);color:var(--teal)">${esc(c.zh)}</div>
  <div style="width:min(100%,560px);display:flex;flex-direction:column;gap:12px">${m.html}<div class="ctrl" style="grid-template-columns:1fr 1fr 1fr"><button class="big sky" id="ag" style="font-size:19px">🔊 再聽</button><button class="big ghost" id="mz" style="font-size:19px">💡 中文</button><button class="big ghost" id="ok" style="font-size:19px">⭐ 對了</button></div></div>${dots(i,n)}</div>${backBtn()}`;
  bindBack();m.bind();
  $('#ag').onclick=()=>say(c.e,'en');
  $('#mz').onclick=()=>{helped=true;$('#zw').classList.remove('hide');say(c.zh,'zh',{force:1})};
  $('#ok').onclick=win;
- setTimeout(()=>say(c.e,'en').then(()=>say('這句是什麼意思？用中文說','zh',{queue:1})),400)})}
+ setTimeout(()=>say(c.e,'en').then(()=>say('換你說','zh',{queue:1})),400)})}
 
 function countItem([k,e],i,n){return new Promise(res=>{sfx('in');
  app.innerHTML=`<div class="play"><div class="prompt">How many? 有幾個？</div><div class="stage u2" id="stg"><div class="grid">${Array.from({length:k},()=>`<span>${e}</span>`).join('')}</div></div><div class="word hide" id="wd">${NUM[k]}</div><div class="ctrl"><button class="big sky" id="hp">🔢 一起數</button><button class="big" id="ok">⭐ 答對了！</button></div>${dots(i,n)}</div>${backBtn()}`;

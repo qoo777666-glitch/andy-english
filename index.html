@@ -230,12 +230,24 @@ function pick(n,f){const pool=V.filter(c=>units.includes(c.u)&&(!f||f(c)));if(!p
 function monthCal(){const d=new Date(),y=d.getFullYear(),m=d.getMonth(),n=new Date(y,m+1,0).getDate(),DS=store.get('days',{});let c=0,cells='';
  for(let k=1;k<=n;k++){const key=y+'-'+(m+1)+'-'+k,v=+DS[key]||0,on=v>0;c+=v;cells+=`<div class="cd${on?' on':''}${k===d.getDate()?' td':''}"><small>${k}</small>${on?`<span style="font-size:${v>1?11:18}px">${'⭐'.repeat(v)}</span>`:''}</div>`}
  return `<div class="cal"><div class="calh">${m+1} 月的星星：<b>⭐ ${c} 顆</b></div><div class="cg">${cells}</div></div>`}
+function logView(){const L=store.get('log',[]),DS=store.get('days',{});const tot=Object.values(DS).reduce((a,b)=>a+(+b||0),0);
+ const zhOf=k=>{const v=V.find(x=>x.w===k);if(v)return v.zh;const t=SENT.find(x=>x.e===k);return t?t.zh:''};
+ const row=(k,r)=>`<li>${r===true?'✅':r===false?'❌':'•'} <b>${esc(k)}</b> <span style="color:var(--mute)">${esc(zhOf(k))}</span></li>`;
+ app.innerHTML=`<h1>${esc(name)} 的紀錄</h1><p class="sub">全部累積 ⭐ ${tot} 顆。✅ 考試答對、❌ 答不出來（會留到隔天再練）。</p>
+ ${L.length?L.map((x,ix)=>`<div class="lyr" style="margin:12px 0"><div style="display:flex;justify-content:space-between;font-weight:800;font-size:20px"><span>${esc(x.d.split('-').slice(1).join('/'))} ${esc(x.t||'')}</span><span>${'⭐'.repeat(x.star||1)}</span></div>
+ <div style="margin-top:6px;font-weight:700">單字</div><ul style="margin:2px 0 6px;padding-left:1.2em">${x.w.map(k=>row(k,x.r[k])).join('')}</ul>
+ <div style="font-weight:700">句子</div><ul style="margin:2px 0;padding-left:1.2em">${x.s.map(k=>row(k,x.r[k])).join('')}</ul><div style="text-align:right;margin-top:6px"><button class="del" data-i="${ix}" style="background:none;color:var(--mute);text-decoration:underline;font-size:14px;min-height:44px">🗑 刪除這筆（大人用）</button><span class="pw" id="pw${ix}" style="display:none"><input type="password" inputmode="numeric" placeholder="密碼" style="font:inherit;font-size:16px;width:7em;padding:8px;border-radius:10px;border:2px solid rgba(0,0,0,.2)"> <button class="chip on ok" data-i="${ix}">確定刪除</button> <span class="err" style="color:var(--coral);font-size:14px"></span></span></div></div>`).join(''):'<p class="note">還沒有紀錄，玩完一次冒險就會出現。</p>'}
+ <p class="note">紀錄存在這台手機／平板的瀏覽器裡，換裝置看不到。</p>${backBtn()}`;bindBack();
+ app.querySelectorAll('.del').forEach(b=>b.onclick=()=>{const w=$('#pw'+b.dataset.i);w.style.display='inline';b.style.display='none';w.querySelector('input').focus()});
+ app.querySelectorAll('.ok').forEach(b=>b.onclick=()=>{const i=+b.dataset.i,w=$('#pw'+i);if(w.querySelector('input').value!=='1966'){w.querySelector('.err').textContent='密碼不對';return}
+  const L2=store.get('log',[]),gone=L2.splice(i,1)[0];store.set('log',L2);if(gone){const D=store.get('days',{}),same=L2.filter(x=>x.d===gone.d);if(same.length)D[gone.d]=Math.max(...same.map(x=>x.star||1));else delete D[gone.d];store.set('days',D);if(lastDone===gone.d&&!same.length){lastDone='';store.set('lastDone','')}}logView()})}
 function home(){stopSong();ovs.innerHTML='';const done=lastDone===today()&&!ses;
  app.innerHTML=`<div class="play" style="margin-top:2vh"><svg style="width:min(80vw,340px);max-height:34vh" viewBox="0 0 300 240" aria-hidden="true"><ellipse cx="150" cy="222" rx="118" ry="12" fill="rgba(0,0,0,.12)"/><circle cx="246" cy="44" r="30" fill="#ffc531"/><g fill="#fff" stroke="#3a2410" stroke-width="4"><ellipse cx="118" cy="62" rx="17" ry="50" transform="rotate(-12 118 62)"/><ellipse cx="174" cy="62" rx="17" ry="50" transform="rotate(12 174 62)"/><ellipse cx="146" cy="178" rx="62" ry="46"/><circle cx="146" cy="128" r="50"/></g><ellipse cx="118" cy="62" rx="7" ry="34" fill="#ffb3b8" transform="rotate(-12 118 62)"/><ellipse cx="174" cy="62" rx="7" ry="34" fill="#ffb3b8" transform="rotate(12 174 62)"/><circle cx="128" cy="124" r="6" fill="#3a2410"/><circle cx="164" cy="124" r="6" fill="#3a2410"/><circle cx="114" cy="142" r="9" fill="#ffb3b8" opacity=".7"/><circle cx="178" cy="142" r="9" fill="#ffb3b8" opacity=".7"/><path d="M138 142q8 10 16 0" fill="none" stroke="#3a2410" stroke-width="4" stroke-linecap="round"/><rect x="186" y="150" width="78" height="56" rx="12" fill="#ff5f4e" stroke="#3a2410" stroke-width="4"/><text x="225" y="187" font-size="26" text-anchor="middle" fill="#fff" font-family="Baloo 2,sans-serif" font-weight="800">Hi!</text><path d="M60 40l6 12 13 2-10 9 3 13-12-7-12 7 3-13-10-9 13-2z" fill="#ffc531" stroke="#3a2410" stroke-width="3"/></svg><h1 style="text-align:center">${done?'今天完成囉！明天見':'Hi, '+esc(name)+'!'}</h1>
  
  <button class="big" id="go" style="max-width:520px;min-height:96px;font-size:32px">${done?'▶ 再玩一次':'▶ 開始今天的冒險'}</button>
- ${monthCal()}</div>`;
- $('#go').onclick=()=>{actx();startSession();nextStep()};tick()}
+ ${monthCal()}
+ <button class="big ghost" id="lg" style="max-width:520px;font-size:20px;min-height:60px">📅 看 ${esc(name)} 的紀錄</button></div>`;
+ $('#go').onclick=()=>{actx();startSession();nextStep()};$('#lg').onclick=logView;tick()}
 
 function backBtn(){return `<button class="icon back" id="bk" aria-label="回首頁">🏠</button>`}
 function bindBack(){const b=$('#bk');if(b)b.onclick=()=>{syn&&syn.cancel();home()}}
@@ -347,7 +359,7 @@ function quizItem(c,i,n,o){return new Promise(res=>{sfx('in');
  app.innerHTML=`<div class="play"><div class="prompt" id="pr">${o.prompt}</div><div class="stage u${c.u}" id="stg"${c.e?' style="width:min(64vw,32vh,300px)"':''}>${picHTML(c)}</div>${o.zh?`<div class="word" style="font-size:clamp(26px,6vw,40px);color:var(--teal)">${esc(c.zh)}</div>`:''}<div class="word hide" id="ans">${esc(o.target)}</div>
  <div style="width:min(100%,560px);display:flex;flex-direction:column;gap:12px"><div class="heard" id="hd"></div><button class="big mic pulse" id="mic">🎤 按我回答</button><div class="ctrl" id="pm" style="display:none;grid-template-columns:1fr 1fr"><button class="big alt" id="yes">✓ 會</button><button class="big ghost" id="no">還不會</button></div></div>${dots(i,n)}</div>${backBtn()}`;
  bindBack();let done=false;const b=$('#mic'),h=$('#hd');
- const end=async ok=>{if(done)return;done=true;b.disabled=true;$('#ans').classList.remove('hide');
+ const end=async ok=>{if(done)return;done=true;b.disabled=true;$('#ans').classList.remove('hide');if(ses){ses.res=ses.res||{};ses.res[o.key]=!!ok}
   if(ok){if(ses)ses.right=(ses.right||0)+1;h.innerHTML='🎉 答對了！';await award($('#stg'));await say(PRAISE[Math.random()*PRAISE.length|0],'en')}
   else{if(o.carry)carry(o.carry,o.key);h.innerHTML='沒關係 😊 聽我說：';await say('沒關係，聽我說','zh');await say(o.target,'en',{rate:.7});await wait(300);await say(o.target,'en',{rate:.7});h.innerHTML='跟著說一次 👄'+(o.carry==='carryS'?'<br>明天再練 💪':'');await say('跟著說一次','zh');await wait(2500);await say('Good try!','en')}
   await wait(500);res()};
@@ -385,7 +397,7 @@ function roundDone(){sfx('fan');confetti(40);const s=ses?ses.stars:0;
  app.innerHTML=`<div class="play" style="margin-top:5vh"><div class="em bob" style="font-size:110px">🏆</div><h1 style="text-align:center">這關完成了！</h1><button class="big" id="nx" style="max-width:420px">下一關 ➜</button></div>${backBtn()}`;
  bindBack();say('Great job!','en');$('#nx').onclick=()=>{if(!ses)startSession();nextStep()}}
 
-function finale(){seqTok=null;stopSong();sfx('fan');confetti(90);lastDone=today();store.set('lastDone',lastDone);const R=ses?ses.right||0:0,got=R>=8?3:R>=6?2:1;const DS=store.get('days',{});DS[today()]=Math.max(DS[today()]||0,got);store.set('days',DS);ses=null;tick();
+function finale(){seqTok=null;stopSong();sfx('fan');confetti(90);lastDone=today();store.set('lastDone',lastDone);const R=ses?ses.right||0:0,got=R>=8?3:R>=6?2:1;const DS=store.get('days',{});DS[today()]=Math.max(DS[today()]||0,got);store.set('days',DS);if(ses&&ses.set){const L=store.get('log',[]);const tm=new Date();L.unshift({d:today(),t:tm.getHours()+':'+String(tm.getMinutes()).padStart(2,'0'),star:got,w:ses.set.w,s:ses.set.s,r:ses.res||{}});store.set('log',L.slice(0,200))}ses=null;tick();
  ovs.innerHTML=`<div class="ov"><div class="box"><div class="bigstar">${'⭐'.repeat(got)}</div><h2>好棒！${esc(name)}！</h2><p style="font-size:22px">今天拿到 <b>${got}</b> 顆星星${got>1?'，'+(got===3?'全部都說對！':'說得很好！'):''}</p><p style="font-size:22px">Great job! See you tomorrow!</p><button class="big" id="hm">明天見 👋</button></div></div>`;
  say('Great job, '+name+'! You are a star!','en').then(()=>say(name+'好棒！給你一顆好棒的星星！明天見！','zh',{queue:1}));
  $('#hm').onclick=()=>{ovs.innerHTML='';home()}}

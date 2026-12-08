@@ -228,8 +228,8 @@ function pick(n,f){const pool=V.filter(c=>units.includes(c.u)&&(!f||f(c)));if(!p
 
 /* ---------- screens ---------- */
 function monthCal(){const d=new Date(),y=d.getFullYear(),m=d.getMonth(),n=new Date(y,m+1,0).getDate(),DS=store.get('days',{});let c=0,cells='';
- for(let k=1;k<=n;k++){const key=y+'-'+(m+1)+'-'+k,v=+DS[key]||0,on=v>0;c+=v;cells+=`<div class="cd${on?' on':''}${k===d.getDate()?' td':''}"><small>${k}</small>${on?`<span style="font-size:${v>1?11:18}px">${'⭐'.repeat(v)}</span>`:''}</div>`}
- return `<div class="cal"><div class="calh">${m+1} 月的星星：<b>⭐ ${c} 顆</b></div><div class="cg">${cells}</div></div>`}
+ for(let k=1;k<=n;k++){const key=y+'-'+(m+1)+'-'+k,v=+DS[key]||0,on=v>0;c+=v;cells+=`<div class="cd${on?' on':''}${k===d.getDate()?' td':''}" data-k="${on?key:''}"><small>${k}</small>${on?`<span style="font-size:${v>1?11:18}px">${'⭐'.repeat(v)}</span>`:''}</div>`}
+ return `<div class="cal"><div class="calh">${m+1} 月的星星：<b>⭐ ${c} 顆</b></div><div class="cg">${cells}</div><div id="cdel" style="display:none;margin-top:10px;text-align:center"><div id="cdt" style="font-weight:700;margin-bottom:6px"></div><input id="cpw" type="password" inputmode="numeric" placeholder="大人密碼" style="font:inherit;font-size:16px;width:8em;padding:8px;border-radius:10px;border:2px solid rgba(0,0,0,.2)"> <button class="chip on" id="cok">刪除</button> <span id="cerr" style="color:var(--coral);font-size:14px"></span></div><p class="note" style="text-align:center;margin:8px 0 0">點有星星的那天可以刪除（大人用）</p></div>`}
 function logView(){const L=store.get('log',[]),DS=store.get('days',{});const tot=Object.values(DS).reduce((a,b)=>a+(+b||0),0);
  const zhOf=k=>{const v=V.find(x=>x.w===k);if(v)return v.zh;const t=SENT.find(x=>x.e===k);return t?t.zh:''};
  const row=(k,r)=>`<li>${r===true?'✅':r===false?'❌':'•'} <b>${esc(k)}</b> <span style="color:var(--mute)">${esc(zhOf(k))}</span></li>`;
@@ -247,7 +247,10 @@ function home(){stopSong();ovs.innerHTML='';const done=lastDone===today()&&!ses;
  <button class="big" id="go" style="max-width:520px;min-height:96px;font-size:32px">${done?'▶ 再玩一次':'▶ 開始今天的冒險'}</button>
  ${monthCal()}
  <button class="big ghost" id="lg" style="max-width:520px;font-size:20px;min-height:60px">📅 看 ${esc(name)} 的紀錄</button></div>`;
- $('#go').onclick=()=>{actx();startSession();nextStep()};$('#lg').onclick=logView;tick()}
+ $('#go').onclick=()=>{actx();startSession();nextStep()};$('#lg').onclick=logView;
+ let pick='';app.querySelectorAll('.cd[data-k]').forEach(c=>{if(!c.dataset.k)return;c.style.cursor='pointer';c.onclick=()=>{pick=c.dataset.k;$('#cdel').style.display='block';$('#cdt').textContent='刪除 '+pick.split('-').slice(1).join('/')+' 的星星和紀錄？';$('#cerr').textContent='';$('#cpw').value='';$('#cpw').focus()}});
+ $('#cok').onclick=()=>{if($('#cpw').value!=='1966'){$('#cerr').textContent='密碼不對';return}const D=store.get('days',{});delete D[pick];store.set('days',D);store.set('log',store.get('log',[]).filter(x=>x.d!==pick));if(lastDone===pick){lastDone='';store.set('lastDone','')}home()};
+ tick()}
 
 function backBtn(){return `<button class="icon back" id="bk" aria-label="回首頁">🏠</button>`}
 function bindBack(){const b=$('#bk');if(b)b.onclick=()=>{syn&&syn.cancel();home()}}

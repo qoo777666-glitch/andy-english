@@ -365,7 +365,7 @@ function quizItem(c,i,n,o){return new Promise(res=>{sfx('in');
  bindBack();let done=false;const b=$('#mic'),h=$('#hd');
  const end=async ok=>{if(done)return;done=true;b.disabled=true;$('#ans').classList.remove('hide');if(ses){ses.res=ses.res||{};ses.res[o.key]=!!ok}
   if(ok){if(ses)ses.right=(ses.right||0)+1;h.innerHTML='🎉 答對了！';await award($('#stg'));await say(PRAISE[Math.random()*PRAISE.length|0],'en')}
-  else{if(o.carry)carry(o.carry,o.key);h.innerHTML='沒關係 😊 聽我說：';await say('沒關係，聽我說','zh');await say(o.target,'en',{rate:.7});await wait(300);await say(o.target,'en',{rate:.7});h.innerHTML='跟著說一次 👄'+(o.carry==='carryS'?'<br>明天再練 💪':'');await say('跟著說一次','zh');await wait(2500);await say('Good try!','en')}
+  else{if(o.carry)carry(o.carry,o.key);h.innerHTML='沒關係 😊 聽我說：';await say('沒關係，聽我說','zh');await say(o.target,'en',{rate:.7});await wait(300);await say(o.target,'en',{rate:.7});h.innerHTML='跟著說一次 👄'+(o.carry==='carryS'?'<br>明天再練 💪':'');await say('跟著說一次','zh');if(micOK&&b.style.display!=='none'){b.disabled=false;done=true;b.textContent='🎤 換你跟著說';b.classList.add('pulse');await new Promise(r2=>{b.onclick=async()=>{b.onclick=null;b.classList.remove('pulse');b.classList.add('on');b.textContent='👂 我在聽…';await listen('en',o.target);b.classList.remove('on');b.disabled=true;r2()}})}else await wait(2500);await say('Good try!','en')}
   await wait(500);res()};
  if(!micOK){b.style.display='none';$('#pm').style.display='flex';$('#yes').onclick=()=>end(true);$('#no').onclick=()=>end(false)}
  b.onclick=async()=>{if(done||b.classList.contains('on'))return;b.classList.remove('pulse');b.classList.add('on');b.textContent='👂 我在聽…';const r=await listen('en',o.target);b.classList.remove('on');

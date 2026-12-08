@@ -311,7 +311,7 @@ function markKnown(k,on){if(on)known[k]=Date.now();else delete known[k];store.se
 /* shared practice panel: 3 dots, mic button, replay button */
 function panelHTML(){return `<div class="streak" id="stk"><i></i><i></i><i></i></div><div class="heard" id="hd"></div>
  <button class="big mic" id="mic">🎤 換你說</button><button class="big sky" id="rp" style="font-size:20px;min-height:58px">🔊 再聽一次</button>
- <button class="big ghost" id="nomic" style="display:none">✓ 說好了（這台不能用麥克風）</button>`}
+ <div class="heard" id="nmw" style="display:none;color:var(--coral)">⚠️ 這個瀏覽器不能用麥克風，請用手機／平板的 Safari 或 Chrome 打開才會收音</div><button class="big ghost" id="nomic" style="display:none">✓ 說好了</button>`}
 /* learn: app says it, kid says it; 3 in a row = learned */
 function drill(key,target,lead){return new Promise(res=>{let streak=0,tries=0,busy=false;
  const dots=()=>$('#stk').querySelectorAll('i').forEach((d,k)=>d.className=k<streak?'ok':'');
@@ -347,7 +347,7 @@ async function practice(key,target,lead,isWord){const reps=isWord?5:1;const st=$
   const step=async()=>{cnt++;mark();sfx('star');
    if(cnt>=reps){if(done)return;done=true;b.disabled=true;h.innerHTML='👏 念完'+(reps>1?' 5 遍':'')+'了，好棒！';await award($('#stg'));await say(CHEER[Math.random()*CHEER.length|0],'en');await wait(400);res();return}
    h.innerHTML='👍 很好！再一遍';await wait(500);turn()};
-  if(!micOK){b.style.display='none';const nb=$('#nomic');nb.style.display='flex';nb.textContent='✓ 念好了';nb.onclick=()=>{if(!b.disabled){b.disabled=true;step()}}}
+  if(!micOK){b.style.display='none';const nb=$('#nomic');nb.style.display='flex';$('#nmw').style.display='block';nb.textContent='✓ 念好了';nb.onclick=()=>{if(!b.disabled){b.disabled=true;step()}}}
   b.onclick=async()=>{if(busy||b.disabled)return;busy=true;b.classList.remove('pulse');b.classList.add('on');b.textContent='👂 我在聽…';const r=await listen('en',target);b.classList.remove('on');busy=false;
    if(!r||r.heard){h.innerHTML='';return step()}
    b.textContent='🎤 再說一次';h.innerHTML='沒聽到聲音耶，大聲一點再說一次！';say('大聲一點，再說一次','zh')};
@@ -361,15 +361,15 @@ const PRAISE=['Great job! You are so smart!','Wow, you got it!','Excellent! You 
 const picHTML=c=>c.e?(c.pair?`<div class="pic two"><span class="flip">${c.p}</span><span>${c.p}</span></div>`:(()=>{let m=1;try{m=[...new Intl.Segmenter().segment(c.p)].length}catch(e){}return `<div class="pic${m>1?' two':''}">${c.p}</div>`})()):pic(c);
 function quizItem(c,i,n,o){return new Promise(res=>{sfx('in');
  app.innerHTML=`<div class="play"><div class="prompt" id="pr">${o.prompt}</div><div class="stage u${c.u}" id="stg"${c.e?' style="width:min(64vw,32vh,300px)"':''}>${picHTML(c)}</div>${o.zh?`<div class="word" style="font-size:clamp(26px,6vw,40px);color:var(--teal)">${esc(c.zh)}</div>`:''}<div class="word hide" id="ans">${esc(o.target)}</div>
- <div style="width:min(100%,560px);display:flex;flex-direction:column;gap:12px"><div class="heard" id="hd"></div><button class="big mic pulse" id="mic">🎤 按我回答</button><div class="ctrl" id="pm" style="display:none;grid-template-columns:1fr 1fr"><button class="big alt" id="yes">✓ 會</button><button class="big ghost" id="no">還不會</button></div></div>${dots(i,n)}</div>${backBtn()}`;
+ <div style="width:min(100%,560px);display:flex;flex-direction:column;gap:12px"><div class="heard" id="hd"></div><button class="big mic pulse" id="mic">🎤 按我回答</button><div id="pm" style="display:none;flex-direction:column;gap:8px"><div class="heard" style="color:var(--coral)">⚠️ 這個瀏覽器不能用麥克風，請用手機／平板的 Safari 或 Chrome 打開才會收音。現在先請大人按：</div><div class="ctrl" style="grid-template-columns:1fr 1fr"><button class="big alt" id="yes">✓ 會</button><button class="big ghost" id="no">還不會</button></div></div></div>${dots(i,n)}</div>${backBtn()}`;
  bindBack();let done=false;const b=$('#mic'),h=$('#hd');
  const end=async ok=>{if(done)return;done=true;b.disabled=true;$('#ans').classList.remove('hide');if(ses){ses.res=ses.res||{};ses.res[o.key]=!!ok}
   if(ok){if(ses)ses.right=(ses.right||0)+1;h.innerHTML='🎉 答對了！';await award($('#stg'));await say(PRAISE[Math.random()*PRAISE.length|0],'en')}
   else{if(o.carry)carry(o.carry,o.key);h.innerHTML='沒關係 😊 聽我說：';await say('沒關係，聽我說','zh');await say(o.target,'en',{rate:.7});await wait(300);await say(o.target,'en',{rate:.7});h.innerHTML='跟著說一次 👄'+(o.carry==='carryS'?'<br>明天再練 💪':'');await say('跟著說一次','zh');await wait(2500);await say('Good try!','en')}
   await wait(500);res()};
- if(!micOK){b.style.display='none';$('#pm').style.display='grid';$('#yes').onclick=()=>end(true);$('#no').onclick=()=>end(false)}
+ if(!micOK){b.style.display='none';$('#pm').style.display='flex';$('#yes').onclick=()=>end(true);$('#no').onclick=()=>end(false)}
  b.onclick=async()=>{if(done||b.classList.contains('on'))return;b.classList.remove('pulse');b.classList.add('on');b.textContent='👂 我在聽…';const r=await listen('en',o.target);b.classList.remove('on');
-  if(!r){micOK=false;b.style.display='none';$('#pm').style.display='grid';$('#yes').onclick=()=>end(true);$('#no').onclick=()=>end(false);return}
+  if(!r){micOK=false;b.style.display='none';$('#pm').style.display='flex';$('#yes').onclick=()=>end(true);$('#no').onclick=()=>end(false);return}
   if(r.heard)h.innerHTML='我聽到：「'+esc(r.heard)+'」';
   if(!r.heard&&!o.tried){o.tried=1;b.textContent='🎤 再說一次';h.innerHTML='沒聽到聲音耶，大聲一點！';return}
   end(r.ok)};

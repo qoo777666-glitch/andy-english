@@ -349,7 +349,7 @@ function quizItem(c,i,n,o){return new Promise(res=>{sfx('in');
  bindBack();let done=false;const b=$('#mic'),h=$('#hd');
  const end=async ok=>{if(done)return;done=true;b.disabled=true;$('#ans').classList.remove('hide');
   if(ok){if(ses)ses.right=(ses.right||0)+1;h.innerHTML='🎉 答對了！';await award($('#stg'));await say(PRAISE[Math.random()*PRAISE.length|0],'en')}
-  else{if(o.carry)carry(o.carry,o.key);h.innerHTML=o.carry==='carryS'?'沒關係，明天再練 💪':'沒關係 😊';await say('Nice try!','en');if(o.carry==='carryS')await say('沒關係，明天再練','zh',{queue:1})}
+  else{if(o.carry)carry(o.carry,o.key);h.innerHTML='沒關係 😊 聽我說：';await say('沒關係，聽我說','zh');await say(o.target,'en',{rate:.7});await wait(300);await say(o.target,'en',{rate:.7});h.innerHTML='跟著說一次 👄'+(o.carry==='carryS'?'<br>明天再練 💪':'');await say('跟著說一次','zh');await wait(2500);await say('Good try!','en')}
   await wait(500);res()};
  if(!micOK){b.style.display='none';$('#pm').style.display='grid';$('#yes').onclick=()=>end(true);$('#no').onclick=()=>end(false)}
  b.onclick=async()=>{if(done||b.classList.contains('on'))return;b.classList.remove('pulse');b.classList.add('on');b.textContent='👂 我在聽…';const r=await listen('en',o.target);b.classList.remove('on');

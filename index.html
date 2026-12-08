@@ -92,8 +92,9 @@ h1{font-size:clamp(32px,7vw,50px);line-height:1.05;margin:8px 0 4px;text-wrap:ba
 .stk{aspect-ratio:1;border-radius:22px;background:var(--card);display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:0 5px 0 rgba(0,0,0,.1);font-size:48px;line-height:1}
 .stk small{font-size:14px;margin-top:6px;font-weight:700}
 .stk.lock{background:rgba(0,0,0,.08);box-shadow:none;color:var(--mute);font-size:34px}
-.bigstar{font-size:min(56vw,200px);line-height:1.1;animation:spin 1.6s cubic-bezier(.3,1.6,.5,1)}@keyframes spin{from{transform:scale(0) rotate(-180deg)}to{transform:scale(1) rotate(0)}}
+.bigstar{white-space:nowrap;font-size:min(20vw,90px);line-height:1.1;animation:spin 1.6s cubic-bezier(.3,1.6,.5,1)}@keyframes spin{from{transform:scale(0) rotate(-180deg)}to{transform:scale(1) rotate(0)}}
 #timePill,#tbar,#starPill{display:none!important}
+.cal{width:min(100%,520px);background:var(--card);border-radius:24px;padding:14px;box-shadow:0 6px 0 rgba(0,0,0,.1)}.calh{text-align:center;font-size:20px;margin-bottom:8px}.cg{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}.cd{aspect-ratio:1;border-radius:10px;background:var(--soft);display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:20px;line-height:1}.cd small{font-size:11px;color:var(--mute)}.cd.on{background:#ffe27a}.cd.td{outline:3px solid var(--coral)}
 .prog{height:16px;border-radius:9px;background:rgba(0,0,0,.1);overflow:hidden;margin:6px 0}.prog i{display:block;height:100%;background:var(--coral)}
 /* songs */
 .lyr{background:var(--card);border-radius:28px;padding:18px;box-shadow:0 8px 0 rgba(0,0,0,.12);width:min(100%,640px)}
@@ -226,10 +227,14 @@ function pick(n,f){const pool=V.filter(c=>units.includes(c.u)&&(!f||f(c)));if(!p
  const sc=pool.map(c=>[c,Math.random()+Math.min(3,miss[c.w]||0)*.35]).sort((a,b)=>b[1]-a[1]).map(x=>x[0]);const out=[];while(out.length<n)out.push(sc[out.length%sc.length]);return out}
 
 /* ---------- screens ---------- */
+function monthCal(){const d=new Date(),y=d.getFullYear(),m=d.getMonth(),n=new Date(y,m+1,0).getDate(),DS=store.get('days',{});let c=0,cells='';
+ for(let k=1;k<=n;k++){const key=y+'-'+(m+1)+'-'+k,v=+DS[key]||0,on=v>0;c+=v;cells+=`<div class="cd${on?' on':''}${k===d.getDate()?' td':''}"><small>${k}</small>${on?`<span style="font-size:${v>1?11:18}px">${'⭐'.repeat(v)}</span>`:''}</div>`}
+ return `<div class="cal"><div class="calh">${m+1} 月的星星：<b>⭐ ${c} 顆</b></div><div class="cg">${cells}</div></div>`}
 function home(){stopSong();ovs.innerHTML='';const done=lastDone===today()&&!ses;
  app.innerHTML=`<div class="play" style="margin-top:2vh"><svg style="width:min(80vw,340px);max-height:34vh" viewBox="0 0 300 240" aria-hidden="true"><ellipse cx="150" cy="222" rx="118" ry="12" fill="rgba(0,0,0,.12)"/><circle cx="246" cy="44" r="30" fill="#ffc531"/><g fill="#fff" stroke="#3a2410" stroke-width="4"><ellipse cx="118" cy="62" rx="17" ry="50" transform="rotate(-12 118 62)"/><ellipse cx="174" cy="62" rx="17" ry="50" transform="rotate(12 174 62)"/><ellipse cx="146" cy="178" rx="62" ry="46"/><circle cx="146" cy="128" r="50"/></g><ellipse cx="118" cy="62" rx="7" ry="34" fill="#ffb3b8" transform="rotate(-12 118 62)"/><ellipse cx="174" cy="62" rx="7" ry="34" fill="#ffb3b8" transform="rotate(12 174 62)"/><circle cx="128" cy="124" r="6" fill="#3a2410"/><circle cx="164" cy="124" r="6" fill="#3a2410"/><circle cx="114" cy="142" r="9" fill="#ffb3b8" opacity=".7"/><circle cx="178" cy="142" r="9" fill="#ffb3b8" opacity=".7"/><path d="M138 142q8 10 16 0" fill="none" stroke="#3a2410" stroke-width="4" stroke-linecap="round"/><rect x="186" y="150" width="78" height="56" rx="12" fill="#ff5f4e" stroke="#3a2410" stroke-width="4"/><text x="225" y="187" font-size="26" text-anchor="middle" fill="#fff" font-family="Baloo 2,sans-serif" font-weight="800">Hi!</text><path d="M60 40l6 12 13 2-10 9 3 13-12-7-12 7 3-13-10-9 13-2z" fill="#ffc531" stroke="#3a2410" stroke-width="3"/></svg><h1 style="text-align:center">${done?'今天完成囉！明天見':'Hi, '+esc(name)+'!'}</h1>
  
- <button class="big" id="go" style="max-width:520px;min-height:96px;font-size:32px">${done?'▶ 再玩一次':'▶ 開始今天的冒險'}</button></div>`;
+ <button class="big" id="go" style="max-width:520px;min-height:96px;font-size:32px">${done?'▶ 再玩一次':'▶ 開始今天的冒險'}</button>
+ ${monthCal()}</div>`;
  $('#go').onclick=()=>{actx();startSession();nextStep()};tick()}
 
 function backBtn(){return `<button class="icon back" id="bk" aria-label="回首頁">🏠</button>`}
@@ -343,7 +348,7 @@ function quizItem(c,i,n,o){return new Promise(res=>{sfx('in');
  <div style="width:min(100%,560px);display:flex;flex-direction:column;gap:12px"><div class="heard" id="hd"></div><button class="big mic pulse" id="mic">🎤 按我回答</button><div class="ctrl" id="pm" style="display:none;grid-template-columns:1fr 1fr"><button class="big alt" id="yes">✓ 會</button><button class="big ghost" id="no">還不會</button></div></div>${dots(i,n)}</div>${backBtn()}`;
  bindBack();let done=false;const b=$('#mic'),h=$('#hd');
  const end=async ok=>{if(done)return;done=true;b.disabled=true;$('#ans').classList.remove('hide');
-  if(ok){h.innerHTML='🎉 答對了！';await award($('#stg'));await say(PRAISE[Math.random()*PRAISE.length|0],'en')}
+  if(ok){if(ses)ses.right=(ses.right||0)+1;h.innerHTML='🎉 答對了！';await award($('#stg'));await say(PRAISE[Math.random()*PRAISE.length|0],'en')}
   else{if(o.carry)carry(o.carry,o.key);h.innerHTML=o.carry==='carryS'?'沒關係，明天再練 💪':'沒關係 😊';await say('Nice try!','en');if(o.carry==='carryS')await say('沒關係，明天再練','zh',{queue:1})}
   await wait(500);res()};
  if(!micOK){b.style.display='none';$('#pm').style.display='grid';$('#yes').onclick=()=>end(true);$('#no').onclick=()=>end(false)}
@@ -380,8 +385,8 @@ function roundDone(){sfx('fan');confetti(40);const s=ses?ses.stars:0;
  app.innerHTML=`<div class="play" style="margin-top:5vh"><div class="em bob" style="font-size:110px">🏆</div><h1 style="text-align:center">這關完成了！</h1><button class="big" id="nx" style="max-width:420px">下一關 ➜</button></div>${backBtn()}`;
  bindBack();say('Great job!','en');$('#nx').onclick=()=>{if(!ses)startSession();nextStep()}}
 
-function finale(){seqTok=null;stopSong();sfx('fan');confetti(90);lastDone=today();store.set('lastDone',lastDone);ses=null;tick();
- ovs.innerHTML=`<div class="ov"><div class="box"><div class="bigstar">⭐</div><h2>好棒！${esc(name)}！</h2><p style="font-size:22px">Great job! See you tomorrow!</p><button class="big" id="hm">明天見 👋</button></div></div>`;
+function finale(){seqTok=null;stopSong();sfx('fan');confetti(90);lastDone=today();store.set('lastDone',lastDone);const R=ses?ses.right||0:0,got=R>=8?3:R>=6?2:1;const DS=store.get('days',{});DS[today()]=Math.max(DS[today()]||0,got);store.set('days',DS);ses=null;tick();
+ ovs.innerHTML=`<div class="ov"><div class="box"><div class="bigstar">${'⭐'.repeat(got)}</div><h2>好棒！${esc(name)}！</h2><p style="font-size:22px">今天拿到 <b>${got}</b> 顆星星${got>1?'，'+(got===3?'全部都說對！':'說得很好！'):''}</p><p style="font-size:22px">Great job! See you tomorrow!</p><button class="big" id="hm">明天見 👋</button></div></div>`;
  say('Great job, '+name+'! You are a star!','en').then(()=>say(name+'好棒！給你一顆好棒的星星！明天見！','zh',{queue:1}));
  $('#hm').onclick=()=>{ovs.innerHTML='';home()}}
 

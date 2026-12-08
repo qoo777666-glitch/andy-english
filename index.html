@@ -166,7 +166,7 @@ const REAL=[["🌞", "Good Morning 早安歌", "https://www.youtube.com/results?
 const REAL_FOR=[0,2,4,5];
 const XMAS=[['🔔','Jingle Bells','叮叮噹','-92GYYTkKbM'],['🎄','We Wish You a Merry Christmas','祝你聖誕快樂','hNkvV4PR-q0'],['🎅','S-A-N-T-A','聖誕老公公','QVUcllKglfk'],['⭐','Twinkle Twinkle Little Star','小星星','yCjJyiqpAuU'],['🔔','Jingle Bells (Learn & Sing)','叮叮噹（慢慢學）','steXByTrm8Q']];
 const DAILY=[['⭐','Twinkle Twinkle Little Star','小星星','yCjJyiqpAuU'],['👀','Head Shoulders Knees & Toes','頭兒肩膀膝腳趾','ZanHgPprl-0'],['🌞','Good Morning','早安歌','K53J44ioDxI']];
-function todaySong(){const d=new Date(),doy=Math.floor((d-new Date(d.getFullYear(),0,1))/864e5),L=d.getMonth()===11?XMAS:DAILY;return L[doy%L.length]}
+function todaySong(){const d=new Date(),doy=Math.floor((d-new Date(d.getFullYear(),0,1))/864e5),L=d.getMonth()===11?XMAS:DAILY;if(d.getMonth()===11)return XMAS[1];return L[doy%L.length]}
 const parseNotes=s=>s.split(' ').map(t=>{const [m,b]=t.split(':');return [+m,b?+b:1]});
 const sylls=line=>line.split(' ').map(w=>w.split('-'));
 

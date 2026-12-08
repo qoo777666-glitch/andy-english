@@ -125,7 +125,8 @@ h1{font-size:clamp(32px,7vw,50px);line-height:1.05;margin:8px 0 4px;text-wrap:ba
 <main id="app"></main>
 <div id="ovs"></div>
 <script>
-{
+(function(){
+"use strict";
 const $=s=>document.querySelector(s);
 const app=$('#app'),ovs=$('#ovs');
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -450,7 +451,7 @@ $('#gear').onclick=()=>{ovs.innerHTML=`<div class="ov"><div class="box" style="t
  $('#cl').onclick=()=>{const v=$('#nm').value.trim();if(v){name=v;store.set('name',name)}ovs.innerHTML='';if(!app.querySelector('.play'))home()}};
 
 home();
-}
+})();
 </script>
 </body>
 </html>

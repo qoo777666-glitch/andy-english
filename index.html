@@ -15,11 +15,11 @@ PICTURE: one giant picture card fills the screen; stars fly into a jar.
 COLOUR and TYPE: sunshine yellow ground, coral accent, teal support; Baloo 2 rounded letters.
 LAYOUT: one thing at a time, huge picture on top, two fat buttons under it.
 */
-:root{color-scheme:light dark;--bg:light-dark(#ffe27a,#1d2547);--bg2:light-dark(#ffd23f,#151b36);--ink:light-dark(#3a2410,#fff3d1);--card:light-dark(#fffaf0,#2a3566);--soft:light-dark(#fff3c4,#243063);--coral:#ff5f4e;--teal:#11a89a;--sky:#3d9bff;--grape:#9b6bff;--mute:light-dark(#7a5a2e,#c8bfa3)}
+:root{color-scheme:light;--bg:#ffe27a;--bg2:#ffd23f;--ink:#3a2410;--card:#fffaf0;--soft:#fff3c4;--mute:#7a5a2e;--coral:#ff5f4e;--teal:#11a89a;--sky:#3d9bff;--grape:#9b6bff;}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%}
-body{margin:0;background:radial-gradient(circle at 85% -10%,light-dark(#fff6c9,#2e3a73) 0 18%,transparent 40%),linear-gradient(var(--bg),var(--bg2));background-attachment:fixed;color:var(--ink);font:17px/1.5 "Baloo 2","PingFang TC","Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif;overflow-x:clip;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);user-select:none;-webkit-user-select:none}
+body{margin:0;background:radial-gradient(circle at 85% -10%,#fff6c9 0 18%,transparent 40%),linear-gradient(var(--bg),var(--bg2));background-attachment:fixed;color:var(--ink);font:17px/1.5 "Baloo 2","PingFang TC","Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif;overflow-x:hidden;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);user-select:none;-webkit-user-select:none}
 button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:manipulation}
 button:focus-visible{outline:4px solid var(--sky);outline-offset:3px}
 header{display:flex;align-items:center;gap:10px;padding:10px max(4vw,12px);flex-wrap:wrap}
@@ -70,7 +70,7 @@ h1{font-size:clamp(32px,7vw,50px);line-height:1.05;margin:8px 0 4px;text-wrap:ba
 .heard{text-align:center;font-weight:700;font-size:18px;min-height:0}.heard:empty{display:none}
 .dots{display:flex;gap:8px}.dots i{width:14px;height:14px;border-radius:50%;background:rgba(0,0,0,.14)}.dots i.on{background:var(--coral)}
 .clouds{position:absolute;inset:0;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr)}
-.cloud{background:var(--sky);border:3px solid light-dark(#fff,#1d2547);border-radius:22px;transition:transform .3s,opacity .3s;display:grid;place-items:center;color:#fff;font-size:40px;font-weight:800}
+.cloud{background:var(--sky);border:3px solid #fff;border-radius:22px;transition:transform .3s,opacity .3s;display:grid;place-items:center;color:#fff;font-size:40px;font-weight:800}
 .cloud:nth-child(odd){background:var(--grape)}
 .cloud.gone{transform:scale(0) rotate(40deg);opacity:0;pointer-events:none}
 /* overlays */
@@ -112,6 +112,7 @@ h1{font-size:clamp(32px,7vw,50px);line-height:1.05;margin:8px 0 4px;text-wrap:ba
 @media(max-width:600px){.hero{grid-template-columns:1fr}.hero svg{max-height:190px;order:-1}.big{font-size:24px;min-height:68px}.brand span{display:none}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
+<script>window.onerror=function(m,u,l,c){try{var d=document.getElementById('app');if(d&&!d.innerHTML.trim())d.innerHTML='<div style="padding:20px;font-size:18px">載入有問題，請截圖給 Claude：<br><code>'+String(m).replace(/</g,'&lt;')+' (line '+l+':'+c+')</code><br>'+navigator.userAgent.replace(/</g,'&lt;')+'</div>'}catch(e){}};</script>
 </head>
 <body>
 <header>
